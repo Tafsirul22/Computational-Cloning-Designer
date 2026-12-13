@@ -9,7 +9,7 @@ import pytest
 from Bio import SeqIO
 from Bio.Seq import Seq
 
-from ccd import assemble, enzymes, primers, verify
+from ccd import assemble, enzymes, primers
 from ccd.inputs import CloningRequest
 from ccd.pipeline import _cassette_window, _orf_start, run
 
@@ -255,21 +255,35 @@ def test_run_emits_the_zip_with_every_expected_artefact(corrected_run):
     z = Path(corrected_run["zip"])
     assert z.exists()
     names = zipfile.ZipFile(z).namelist()
-    for needle in ("_report.docx", "MANIFEST.csv",
-                   "figures/fig_recombinant.png",
-                   "figures/fig_vector_before.png",
-                   "figures/fig_digest_gel.png",
-                   "figures/fig_primer_map.png",
-                   "figures/fig_enzyme_scores.png",
-                   "figures/fig_sanger_coverage.png",
-                   "figures/fig_cassette.png",
-                   "tables/primer_candidates.csv",
-                   "tables/enzyme_pairs_ranked.csv",
-                   "tables/construct_validation.csv",
-                   "tables/provenance.csv",
-                   "sequences/recombinant_plasmid.fasta",
-                   "sequences/tailed_amplicon.fasta"):
+    expected = (
+        "_report.docx", "MANIFEST.csv",
+        "figures/fig_insert_restriction_map.png",
+        "figures/fig_primer_map.png",
+        "figures/fig_enzyme_scores.png",
+        "figures/fig_vector_before.png",
+        "figures/fig_recombinant.png",
+        "figures/fig_cassette.png",
+        "tables/gene_identification.csv",
+        "tables/primer_candidates.csv",
+        "tables/primer_pairs.csv",
+        "tables/enzyme_pairs_ranked.csv",
+        "tables/enzyme_properties.csv",
+        "tables/construct_validation.csv",
+        "tables/vector_features.csv",
+        "tables/provenance.csv",
+        "sequences/recombinant_plasmid.fasta",
+        "sequences/tailed_amplicon.fasta",
+    )
+    for needle in expected:
         assert any(n.endswith(needle) for n in names), needle
+    removed = (
+        "figures/fig_digest_gel.png",
+        "figures/fig_sanger_coverage.png",
+        "tables/verification_strategy.csv",
+        "tables/colony_pcr_predictions.csv",
+    )
+    for needle in removed:
+        assert not any(n.endswith(needle) for n in names), needle
 
 
 def test_every_figure_is_exported_as_png_and_svg(corrected_run):
@@ -338,16 +352,6 @@ def test_shortlist_is_never_collapsed():
     """An explicit shortlist is the user's choice and must survive intact."""
     got = enzymes.candidate_enzymes(shortlist=("NdeI", "FauNDI", "XhoI"))
     assert set(got) == {"NdeI", "FauNDI", "XhoI"}
-
-
-def test_sanger_plan_reports_read_direction():
-    reads, _ = verify.sanger_plan(
-        6000, 2000, 3200,
-        [("fwd", 1800, 1), ("rev", 3400, -1)])
-    assert [r[3] for r in reads] == [1, -1]
-    rev = next(r for r in reads if r[0] == "rev")
-    assert rev[1] < rev[2] <= 3400          # span still ascends
-    assert rev[2] <= 3400 - verify.SANGER_DEAD_ZONE
 
 
 def test_frequent_cutter_does_not_blow_up_the_figure(tmp_path):
@@ -559,38 +563,6 @@ def test_enzyme_score_chart_includes_low_ranked_requested_pair(tmp_path, monkeyp
     run(req, progress=lambda *a, **k: None)
     assert any("#41 XbaI + XhoI (requested)" in lbl for lbl in captured["labels"])
     assert any("outside top 12" in t for t in captured["texts"])
-
-
-def test_simulated_gel_lane_headers_do_not_overlap_title_block(tmp_path, monkeypatch):
-    """Gel lane headers at y=1.025 must sit strictly below the title_block
-    subtitle at 3, 5, and 7 lanes."""
-    from ccd import figures as F
-    import matplotlib.pyplot as plt
-
-    captured = {}
-
-    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
-        fig.canvas.draw()
-        r = fig.canvas.get_renderer()
-        # First 3 fig.texts are eyebrow, title, subtitle from title_block()
-        title_texts = fig.texts[:3]
-        captured["hdr_y0"] = min(t.get_window_extent(r).y0 for t in title_texts)
-        ax = fig.axes[0]
-        lane_headers = [t for t in ax.texts if t.get_position()[1] > 1.0]
-        captured["lane_y1"] = max(t.get_window_extent(r).y1 for t in lane_headers)
-        plt.close(fig)
-        return [outdir / f"{stem}.png"]
-
-    monkeypatch.setattr(F, "save", wrap_save)
-    for n_lanes in (2, 4, 6):  # +1 ladder = 3, 5, 7 lanes
-        lanes = [(f"lane {i+1}", [1200, 5200]) for i in range(n_lanes)]
-        F.simulated_gel(
-            tmp_path, f"gel_{n_lanes}", lanes=lanes,
-            number="Figure 7", title="Predicted diagnostic digest",
-            subtitle="1 % agarose, 1 kb ladder · in-silico prediction")
-        assert captured["lane_y1"] < captured["hdr_y0"], (
-            f"lanes={n_lanes+1}: lane_y1={captured['lane_y1']:.1f} >= "
-            f"hdr_y0={captured['hdr_y0']:.1f}")
 
 
 def test_primer_map_subplot_titles_do_not_overlap_title_block(tmp_path, monkeypatch):

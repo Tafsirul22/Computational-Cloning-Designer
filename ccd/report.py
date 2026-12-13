@@ -176,12 +176,8 @@ def build_report(ctx: dict, outpath: Path) -> Path:
     doc.add_paragraph(ctx["text"]["amplification"])
 
     # ---------------- 7 verification ------------------------------------
-    doc.add_heading("7. Verification strategy (predicted)", level=1)
+    doc.add_heading("7. Verification (recommended laboratory work)", level=1)
     doc.add_paragraph(ctx["text"]["verification"])
-    _table(doc, ctx["tables"]["verification"])
-    _figure(doc, fig.get("gel"), ctx["captions"].get("gel", ""))
-    _table(doc, ctx["tables"]["colony_pcr"])
-    _figure(doc, fig.get("sanger"), ctx["captions"].get("sanger", ""))
 
     # ---------------- 8 limitations --------------------------------------
     doc.add_heading("8. Limitations", level=1)

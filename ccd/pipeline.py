@@ -12,7 +12,7 @@ from Bio.Seq import Seq
 from Bio.SeqUtils import gc_fraction
 
 from . import SOFTWARE, assemble, enzymes, figures, package, primers, report
-from . import retrieve, verify
+from . import retrieve
 from .figures import Feat, Site
 from .inputs import CloningRequest
 from .style import feature_class, short_label
@@ -132,7 +132,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         return f"Figure {next(fignum)}"
 
     # ---- 1. gene ---------------------------------------------------------
-    progress("  [1/9] retrieving the gene record")
+    progress("  [1/8] retrieving the gene record")
     rec, prov = retrieve.load_or_fetch(req.accession, out / "input")
     provenance_rows.append(prov.as_dict())
     cds, span, cds_feat = _cds_from(rec, req.cds_span)
@@ -170,7 +170,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     ]
 
     # ---- 2. vector -------------------------------------------------------
-    progress("  [2/9] loading the vector")
+    progress("  [2/8] loading the vector")
     vec = vseq = None
     protected: list = []
     if req.vector_file and Path(req.vector_file).exists():
@@ -188,7 +188,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             "construct maps and verification predictions are unavailable")
 
     # ---- 3. enzymes ------------------------------------------------------
-    progress("  [3/9] screening restriction enzymes")
+    progress("  [3/8] screening restriction enzymes")
     pairs: list = []
     facts: dict = {}
     window = _cassette_window(vec) if vec else None
@@ -257,7 +257,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         if f.unique_in_vector or not f.insert_sites][:40]
 
     # ---- 4. primers ------------------------------------------------------
-    progress("  [4/9] designing primers")
+    progress("  [4/8] designing primers")
     up_site = facts[chosen.upstream].site if chosen and chosen.upstream in facts else ""
     dn_site = facts[chosen.downstream].site if chosen and chosen.downstream in facts else ""
     fwd = primers.design_candidates(cds, direction="forward",
@@ -275,7 +275,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     pair_rows = primers.pair_report(fwd, rev, core)
 
     # ---- 5. assembly -----------------------------------------------------
-    progress("  [5/9] assembling the construct")
+    progress("  [5/8] assembling the construct")
     construct = None
     check_rows: list[dict] = []
     insert_seq = cds if req.keep_native_stop else cds[:-3]
@@ -312,30 +312,8 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         except ValueError as exc:
             blocking.append(f"assembly not attempted: {exc}")
 
-    # ---- 6. verification --------------------------------------------------
-    progress("  [6/9] predicting verification outcomes")
-    digest_rows: list[int] = []
-    pcr_rows: list[dict] = []
-    reads: list = []
-    uncovered = 0
-    if construct:
-        digest_rows = verify.digest_fragments(
-            construct.sequence, [chosen.upstream, chosen.downstream])
-        pcr_rows = verify.colony_pcr(construct.sequence,
-                                     construct.insert_start,
-                                     construct.insert_end)
-        reads, uncovered = verify.sanger_plan(
-            construct.length, construct.insert_start, construct.insert_end,
-            [("T7 promoter primer", max(1, construct.insert_start - 180), 1),
-             ("T7 terminator primer",
-              min(construct.length, construct.insert_end + 180), -1),
-             ("insert internal fwd",
-              construct.insert_start + 600, 1)])
-    verification_rows = verify.verification_table(digest_rows, pcr_rows,
-                                                  uncovered)
-
-    # ---- 7. figures -------------------------------------------------------
-    progress("  [7/9] drawing figures")
+    # ---- 6. figures -------------------------------------------------------
+    progress("  [6/8] drawing figures")
     fdir = out / "figures"
     srcnote = f"Computed by {SOFTWARE} from {rec.id}" + (
         f" and {vec.id}" if vec else "")
@@ -496,37 +474,8 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                 f"{n}. Reading-frame context across both junctions. Each "
                 f"amino acid sits beneath its own codon.")
 
-            n = nextfig()
-            figs["gel"] = figures.simulated_gel(
-                fdir, "fig_digest_gel",
-                lanes=[("uncut vector", [len(vseq)]),
-                       (f"vector {chosen.upstream}+{chosen.downstream}",
-                        verify.digest_fragments(
-                            vseq, [chosen.upstream, chosen.downstream])),
-                       ("recombinant uncut", [construct.length]),
-                       (f"recombinant {chosen.upstream}+{chosen.downstream}",
-                        digest_rows)],
-                number=n, title="Predicted diagnostic digest",
-                subtitle="1 % agarose, 1 kb ladder · in-silico prediction")[0]
-            captions["gel"] = (
-                f"{n}. Predicted fragment sizes. This is a computed "
-                f"prediction, not a photograph of a performed digest.")
-
-            n = nextfig()
-            figs["sanger"] = figures.sanger_coverage(
-                fdir, "fig_sanger_coverage",
-                construct_len=construct.length,
-                insert_start=construct.insert_start,
-                insert_end=construct.insert_end, reads=reads, number=n,
-                title="Predicted Sanger coverage",
-                subtitle=f"{verify.SANGER_READ} readable bases per read, "
-                         f"{verify.SANGER_DEAD_ZONE} bp dead zone")[0]
-            captions["sanger"] = (
-                f"{n}. Predicted read coverage over the insert and both "
-                f"junctions.")
-
-    # ---- 8. tables and text ----------------------------------------------
-    progress("  [8/9] writing tables and the report")
+    # ---- 7. tables and text ----------------------------------------------
+    progress("  [7/8] writing tables and the report")
     tdir = out / "tables"
     package.write_csv(tdir / "gene_identification.csv", gene_table)
     package.write_csv(tdir / "primer_candidates.csv", primer_rows)
@@ -534,8 +483,6 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     package.write_csv(tdir / "enzyme_pairs_ranked.csv", enzyme_pair_rows)
     package.write_csv(tdir / "enzyme_properties.csv", enzyme_fact_rows)
     package.write_csv(tdir / "construct_validation.csv", check_rows)
-    package.write_csv(tdir / "verification_strategy.csv", verification_rows)
-    package.write_csv(tdir / "colony_pcr_predictions.csv", pcr_rows)
     package.write_csv(tdir / "provenance.csv", provenance_rows)
 
     vector_feature_rows = [
@@ -565,12 +512,10 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             "enzyme_facts": enzyme_fact_rows[:25],
             "vector_features": vector_feature_rows,
             "construct_checks": check_rows,
-            "verification": verification_rows,
-            "colony_pcr": pcr_rows,
             "provenance": provenance_rows,
         },
         "text": _narrative(req, rec, organism, cds, span, protein,
-                           ref_protein, chosen, construct, vec, uncovered,
+                           ref_protein, chosen, construct, vec,
                            blocking),
     }
     report_path = report.build_report(
@@ -582,8 +527,8 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     req.to_json(out / "input" / "request.json")
     package.write_csv(out / "MANIFEST.csv", package.manifest(out))
 
-    # ---- 9. zip -----------------------------------------------------------
-    progress("  [9/9] packaging")
+    # ---- 8. zip -----------------------------------------------------------
+    progress("  [8/8] packaging")
     zip_path = Path(req.outdir) / f"{req.project_name}.zip"
     package.make_zip(out, zip_path)
 
@@ -599,7 +544,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
 # --------------------------------------------------------------------------
 
 def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
-               construct, vec, uncovered, blocking) -> dict:
+               construct, vec, blocking) -> dict:
     gene = (
         f"The {req.gene_symbol} coding sequence was retrieved from "
         f"{rec.id} ({organism}). The annotated CDS spans {span[0]}..{span[1]} "
@@ -671,11 +616,15 @@ def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
         f"is then transformed into {req.expression_host} for expression."
     )
     verification = (
-        "All three outputs below are computed predictions. A predicted gel or "
-        "coverage map is not evidence that an experiment succeeded."
+        "The construct should be confirmed by diagnostic restriction digest, "
+        "by colony PCR across the insert, and by Sanger sequencing reading "
+        "both junctions and the full insert. This tool deliberately makes no "
+        "prediction of the outcome of any of these experiments."
     )
     limitations = [
-        "Every result is computational. No laboratory work was performed.",
+        "Every result is computational. The tool models the design and not "
+        "the experiment, and makes no prediction of experimental outcomes by "
+        "design.",
         "Restriction-site analysis uses the Biopython/REBASE catalogue, which "
         "is not guaranteed identical to any supplier's current database.",
         "Cleavage efficiency close to a fragment end is not modelled: no "
@@ -686,10 +635,6 @@ def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
         "Primer specificity was not checked against a genome or transcriptome; "
         "a BLAST specificity check should be run before ordering.",
     ]
-    if uncovered:
-        limitations.append(
-            f"{uncovered:,} bp of the insert is predicted to fall outside the "
-            f"planned Sanger reads; add an internal primer.")
     for b in blocking:
         limitations.append("Unresolved: " + b)
     refs = [

@@ -43,8 +43,8 @@ every package, so any run can be reproduced exactly.
 | Path | Contents |
 |---|---|
 | `*_report.docx` | the report: gene identification, insert and primer design, enzyme selection, cloning approach, construction, amplification, verification, limitations, references and provenance |
-| `figures/` | restriction map, primer map, enzyme-score chart, annotated vector before and after, expression cassette with reading frame, predicted digest gel, predicted Sanger coverage — PNG at 300 dpi and SVG |
-| `tables/` | gene identification, 5 forward and 5 reverse primer candidates with full thermodynamics, primer pairings, ranked enzyme pairs, enzyme properties, construct validation, verification strategy, colony-PCR predictions, vector features, provenance |
+| `figures/` | restriction map, primer map, enzyme-score chart, annotated vector before and after, expression cassette with reading frame — PNG at 300 dpi and SVG |
+| `tables/` | gene identification, 5 forward and 5 reverse primer candidates with full thermodynamics, primer pairings, ranked enzyme pairs, enzyme properties, construct validation, vector features, provenance |
 | `sequences/` | CDS, translated protein, tailed amplicon, recombinant plasmid |
 | `input/` | the retrieved record and the exact request that produced the run |
 | `MANIFEST.csv` | every file with a SHA-256 prefix |
@@ -118,8 +118,7 @@ ccd/
   enzymes.py                      hard filters and the weighted scoring model
   primers.py                      anchored candidate design, primer3 metrics
   assemble.py                     amplicon digest, ligation, construct checks
-  verify.py                       digest, colony-PCR and Sanger predictions
-  figures.py                      the eight figures
+  figures.py                      the six figures
   style.py                        the shared design system
   report.py                       DOCX layout
   package.py                      CSV/JSON/FASTA writers, manifest, zip

@@ -1,4 +1,0 @@
-scheme,reports,recombinant_bp,empty_vector_bp,limitation
-vector forward + vector reverse,insert presence and size,1509,300,size only; does not confirm sequence or orientation
-vector forward + insert reverse,insert presence and orientation,1359,0,no product from empty vector or reversed insert
-insert forward + vector reverse,insert presence and orientation,1359,0,no product from empty vector or reversed insert

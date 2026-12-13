@@ -160,6 +160,8 @@ Sanger figure drew the reverse read pointing the wrong way, and the primer map
 drew five identical rows because all candidates are anchored at the same
 termini — it is now a base-resolution view of each terminus.
 
+> **Note (round 5):** `ccd/verify.py`, `simulated_gel()`, `sanger_coverage()`, `verification_strategy.csv`, and `colony_pcr_predictions.csv` were later removed by owner decision so the tool models only the design and makes no predictions of experimental outcomes (see `RESULTS.md`).
+
 The title block was also moved from figure-fraction to inch-based offsets, so
 the subtitle no longer rides into the title's descenders on short figures.
 

@@ -14,7 +14,7 @@ Four defects identified during the initial round of testing were fixed in round 
 ## 3. Test suite
 
 - **Command:** `.\.venv\Scripts\python.exe -m pytest tests -q`
-- **Result:** `206 passed in 31.59s` (197 existing tests + 4 round-2 + 3 round-3 + 2 round-4 regression tests in `tests/integration/test_pipeline.py`)
+- **Result:** `204 passed in 28.29s` (206 from round 4 minus 2 removed verification tests in `tests/integration/test_pipeline.py`: `test_sanger_plan_reports_read_direction` and `test_simulated_gel_lane_headers_do_not_overlap_title_block`)
 
 ## 4. The four fixes
 
@@ -114,6 +114,22 @@ Four defects identified during the initial round of testing were fixed in round 
   - **Before:** `override the output root`
   - **After:** `output root (overrides --preset/--config; seeds prompt default in interactive mode)`
 
+## 4d. Round 5 — Removal of simulated laboratory evidence
+
+- **Decision & rationale:** By deliberate scope decision of the project owner, the tool no longer emits simulated laboratory evidence—anything that presents a predicted experimental result, and in particular a figure that imitates a photograph of a gel. The fragment-size arithmetic itself was accurate; what was removed is the entire category of predicted wet-lab verification outputs.
+- **Removed:**
+  - `ccd/verify.py` (entire module: `digest_fragments`, `colony_pcr`, `sanger_plan`, `verification_table`, `SANGER_READ`, `SANGER_DEAD_ZONE`).
+  - `ccd/figures.py`: `simulated_gel()`, `sanger_coverage()`, and `LADDER_1KB`.
+  - `ccd/pipeline.py`: verification step, gel/Sanger figure blocks, `verification_strategy.csv` and `colony_pcr_predictions.csv` writers, `ctx["tables"]["verification"]` / `ctx["tables"]["colony_pcr"]`, and `uncovered` limitation branch; progress labels updated to `[1/8]`–`[8/8]`.
+  - `ccd/report.py`: replaced section 7's predicted tables and figures with a single prose paragraph under `"7. Verification (recommended laboratory work)"` containing no predicted sizes or numbers.
+  - `tests/integration/test_pipeline.py`: removed `test_sanger_plan_reports_read_direction` and `test_simulated_gel_lane_headers_do_not_overlap_title_block`; updated `test_run_emits_the_zip_with_every_expected_artefact` to assert all 6 remaining figures and 8 remaining tables are present and all 4 removed artefacts are absent.
+  - Updated `README.md`, `TEST_REPORT.md`, and `examples/README.md` to remove references to the retired outputs.
+- **Before-and-after counts:**
+  - **Test suite:** `206 passed` → `204 passed` (2 verification tests removed).
+  - **Figures per run:** `8` (`16` PNG+SVG files) → `6` (`12` PNG+SVG files).
+  - **Tables per run:** `10` CSVs → `8` CSVs.
+  - **Removed artefacts under `examples/`:** 0 surviving.
+
 ## 5. The three runs
 
 | Run | Enzyme pair | Verdict | Rejection reason (verbatim) | Construct length | Failed construct checks | Unresolved |
@@ -132,16 +148,13 @@ See [`examples/README.md`](examples/README.md) for the complete figure gallery a
 
 ## 7. Figure review
 
-Opened all 8 regenerated figures per run (24 PNGs total):
+Opened all 6 regenerated figures per run (18 PNGs total):
 
-- **`fig_digest_gel.png` (all 3 runs):** Clean; `"1 kb ladder"` and all lane headers now sit cleanly below the subtitle.
-- **`fig_primer_map.png` (all 3 runs):** Clean; subplot titles sit cleanly below the subtitle, and the legend sits cleanly above the footer.
-- **`fig_enzyme_scores.png` (all 3 runs):** Clean; word-boundary truncation with `…`, and `bte401` shows `#41 XbaI + XhoI (requested)` below the dashed separator.
-- **`fig_vector_before.png`, `fig_recombinant.png`, `fig_insert_restriction_map.png`, `fig_cassette.png`, `fig_sanger_coverage.png` (all 3 runs):** Clean; no label collisions, overlaps, or clipping observed.
+- **`fig_insert_restriction_map.png`, `fig_primer_map.png`, `fig_enzyme_scores.png`, `fig_vector_before.png`, `fig_recombinant.png`, `fig_cassette.png` (all 3 runs):** Numbered `FIGURE 1` through `FIGURE 6` with no gaps, matching captions, and clean header/footer spacing from round 4.
 
 ## 8. Limitations
 
-- Every result is purely computational; the predicted restriction-digest gel (`fig_digest_gel.png`) and Sanger sequencing coverage (`fig_sanger_coverage.png`) are *in silico* predictions, not experimental evidence.
+- Every result is computational. The tool models the design and not the experiment, and makes no prediction of experimental outcomes by design.
 - **G-07** (cleavage efficiency close to a fragment end) remains open; the 5' leader-base length (`TTTT` by default) is an unvalidated user input.
 - Primer specificity against the host genome or vector backbone is not BLAST-checked.
 - Restriction-enzyme buffer compatibility, heat-inactivation, and star activity are not modelled.

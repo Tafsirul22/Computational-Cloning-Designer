@@ -8,7 +8,7 @@ python run_designer.py --preset bte401 --outdir examples
 python run_designer.py --outdir examples   # interactive run for TP53 (tests/marker/fixtures/NM_000546.gb)
 ```
 
-> **Note on computational predictions:** Every result, sequence, score, and figure in this gallery is purely computational. In particular, the predicted restriction-digest gel (`fig_digest_gel.png`) and Sanger sequencing coverage (`fig_sanger_coverage.png`) are *in silico* predictions, not experimental evidence.
+> **Note on computational design:** Every result, sequence, score, and figure in this gallery is purely computational. The tool models the design only and deliberately makes no prediction of wet-lab verification outcomes (such as gel band sizes, colony PCR, or Sanger sequencing coverage).
 
 ---
 
@@ -37,12 +37,6 @@ python run_designer.py --outdir examples   # interactive run for TP53 (tests/mar
 
 ![Recombinant plasmid](BTE401_TMEM43_corrected/figures/fig_recombinant.png)
 *Assembled recombinant plasmid (`6,493 bp`) with `NdeI + XhoI` junctions.*
-
-![Predicted digest gel](BTE401_TMEM43_corrected/figures/fig_digest_gel.png)
-*Predicted diagnostic restriction-digest gel electrophoresis banding pattern (computational prediction).*
-
-![Predicted Sanger coverage](BTE401_TMEM43_corrected/figures/fig_sanger_coverage.png)
-*Predicted Sanger sequencing read coverage across the cloning junctions and insert (computational prediction).*
 
 ### Primer Candidates (`tables/primer_candidates.csv`)
 
@@ -104,12 +98,6 @@ python run_designer.py --outdir examples   # interactive run for TP53 (tests/mar
 ![Recombinant plasmid](BTE401_TMEM43_cloning/figures/fig_recombinant.png)
 *Assembled recombinant plasmid (`6,401 bp`) from the rejected `XbaI + XhoI` design.*
 
-![Predicted digest gel](BTE401_TMEM43_cloning/figures/fig_digest_gel.png)
-*Predicted diagnostic restriction-digest gel electrophoresis banding pattern (computational prediction).*
-
-![Predicted Sanger coverage](BTE401_TMEM43_cloning/figures/fig_sanger_coverage.png)
-*Predicted Sanger sequencing read coverage across the construct (computational prediction).*
-
 ### Primer Candidates (`tables/primer_candidates.csv`)
 
 | name | direction | anneal | tail | tm | gc | hairpin_tm | homodimer_tm | score | warnings |
@@ -168,12 +156,6 @@ python run_designer.py --outdir examples   # interactive run for TP53 (tests/mar
 
 ![Recombinant plasmid](TP53_pET28a/figures/fig_recombinant.png)
 *Assembled recombinant plasmid (`6,472 bp`) with `NdeI + XhoI` junctions.*
-
-![Predicted digest gel](TP53_pET28a/figures/fig_digest_gel.png)
-*Predicted diagnostic restriction-digest gel electrophoresis banding pattern (computational prediction).*
-
-![Predicted Sanger coverage](TP53_pET28a/figures/fig_sanger_coverage.png)
-*Predicted Sanger sequencing read coverage across the cloning junctions and TP53 insert (computational prediction).*
 
 ### Primer Candidates (`tables/primer_candidates.csv`)
 

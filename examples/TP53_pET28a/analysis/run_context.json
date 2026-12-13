@@ -24,7 +24,7 @@
     "outdir": "examples",
     "author": "",
     "course": "BTE401",
-    "created_at": "2026-12-13T18:10:51+00:00"
+    "created_at": "2026-12-13T18:28:46+00:00"
   },
   "blocking": [],
   "captions": {
@@ -33,9 +33,7 @@
     "enzyme_scores": "Figure 3. Weighted suitability score for each enzyme pair. Grey bars failed a mandatory filter and are shown for transparency only.",
     "vector_before": "Figure 4. The starting vector before cloning, with the selected restriction sites marked.",
     "vector_after": "Figure 5. The recombinant plasmid. The 1,544 bp fragment between the two sites is replaced by the 1,179 bp insert.",
-    "cassette": "Figure 6. Reading-frame context across both junctions. Each amino acid sits beneath its own codon.",
-    "gel": "Figure 7. Predicted fragment sizes. This is a computed prediction, not a photograph of a performed digest.",
-    "sanger": "Figure 8. Predicted read coverage over the insert and both junctions."
+    "cassette": "Figure 6. Reading-frame context across both junctions. Each amino acid sits beneath its own codon."
   },
   "tables": {
     "gene": [
@@ -1102,55 +1100,12 @@
         "detail": "8 aa downstream fusion: LEHHHHHH"
       }
     ],
-    "verification": [
-      {
-        "method": "Colony PCR",
-        "purpose": "screen transformants for the intended insert",
-        "expected evidence": "vector forward + vector reverse: 1,481 bp; vector forward + insert reverse: 1,331 bp; insert forward + vector reverse: 1,331 bp",
-        "limitation": "does not establish the insert sequence or exclude point mutations"
-      },
-      {
-        "method": "Diagnostic restriction digest",
-        "purpose": "confirm construct architecture and fragment sizes",
-        "expected evidence": "5,291 bp, 1,181 bp",
-        "limitation": "approximate sizes on a gel do not confirm the exact nucleotide sequence"
-      },
-      {
-        "method": "Sanger sequencing",
-        "purpose": "read the insert and both junctions",
-        "expected evidence": "predicted reads cover the entire insert",
-        "limitation": "coverage depends on primer placement and read quality; both junctions must be read"
-      }
-    ],
-    "colony_pcr": [
-      {
-        "scheme": "vector forward + vector reverse",
-        "reports": "insert presence and size",
-        "recombinant_bp": 1481,
-        "empty_vector_bp": 300,
-        "limitation": "size only; does not confirm sequence or orientation"
-      },
-      {
-        "scheme": "vector forward + insert reverse",
-        "reports": "insert presence and orientation",
-        "recombinant_bp": 1331,
-        "empty_vector_bp": 0,
-        "limitation": "no product from empty vector or reversed insert"
-      },
-      {
-        "scheme": "insert forward + vector reverse",
-        "reports": "insert presence and orientation",
-        "recombinant_bp": 1331,
-        "empty_vector_bp": 0,
-        "limitation": "no product from empty vector or reversed insert"
-      }
-    ],
     "provenance": [
       {
         "identifier": "NM_000546.6",
         "source": "user-supplied file",
         "url": "https://www.ncbi.nlm.nih.gov/nuccore/NM_000546",
-        "retrieved_at": "2026-12-13T16:44:29+00:00",
+        "retrieved_at": "2026-12-13T18:13:22+00:00",
         "checksum": "sha256:0c886e7e551d310e",
         "length": 2512,
         "local_path": "tests\\marker\\fixtures\\NM_000546.gb"
@@ -1159,7 +1114,7 @@
         "identifier": "OL989372.1",
         "source": "user-supplied file",
         "url": "https://www.ncbi.nlm.nih.gov/nuccore/OL989372_pET28a_derivative",
-        "retrieved_at": "2026-12-13T16:16:46+00:00",
+        "retrieved_at": "2026-12-13T18:13:22+00:00",
         "checksum": "sha256:18b51f3c4804e975",
         "length": 6835,
         "local_path": "tests\\marker\\fixtures\\OL989372_pET28a_derivative.gb"
@@ -1175,9 +1130,9 @@
     "approach": "The insert is placed between the NdeI and XhoI sites of pET-28a(+) derivative. The 1,544 bp fragment between the two cuts is removed and replaced by the insert, giving a 6,472 bp recombinant plasmid. Because the two enzymes leave incompatible ends, the insert can ligate in only one orientation.",
     "construction": "Proposed, not performed. The coding sequence is amplified from a suitable template with the designed primers and a high-fidelity polymerase. The amplicon and the vector are digested with the selected enzymes, the digested vector is dephosphorylated to suppress self-ligation, both fragments are purified, and the insert is ligated into the prepared backbone with T4 DNA ligase.",
     "amplification": "Proposed, not performed. The ligation is transformed into Escherichia coli DH5-alpha for propagation, selecting on the antibiotic matching the vector's annotated resistance marker \u2014 this must be read from the vector record rather than assumed. Candidate colonies are screened before plasmid preparation, and the verified construct is then transformed into Escherichia coli BL21(DE3) for expression.",
-    "verification": "All three outputs below are computed predictions. A predicted gel or coverage map is not evidence that an experiment succeeded.",
+    "verification": "The construct should be confirmed by diagnostic restriction digest, by colony PCR across the insert, and by Sanger sequencing reading both junctions and the full insert. This tool deliberately makes no prediction of the outcome of any of these experiments.",
     "limitations": [
-      "Every result is computational. No laboratory work was performed.",
+      "Every result is computational. The tool models the design and not the experiment, and makes no prediction of experimental outcomes by design.",
       "Restriction-site analysis uses the Biopython/REBASE catalogue, which is not guaranteed identical to any supplier's current database.",
       "Cleavage efficiency close to a fragment end is not modelled: no machine-readable source for it was available, so the leader-base length is a user input and not a validated recommendation.",
       "Double-digest buffer compatibility and star activity are not modelled; confirm reaction conditions against supplier data.",
