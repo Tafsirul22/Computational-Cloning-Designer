@@ -19,7 +19,8 @@ from .style import (BACKBONE, FEATURE_COLORS, MONO, RULE, SERIES, STATUS,
                     SURFACE,
                     T_LABEL, T_MONO, T_SMALL, T_SUBTITLE, TEXT_PRIMARY,
                     TEXT_SECONDARY, TEXT_TERTIARY, apply_base_style,
-                    feature_class, legend_for, provenance, save, title_block)
+                    feature_class, header_height, legend_for, provenance,
+                    save, title_block)
 
 apply_base_style()
 
@@ -132,8 +133,10 @@ def circular_plasmid_map(outdir: Path, stem: str, *, name: str, length: int,
     """SnapGene-style circular map: feature arcs, radial site ticks, and
     elbow leader lines to a collision-free label column on each side."""
     features = dedupe_features(features)
-    fig = plt.figure(figsize=(10.2, 7.6))
-    ax = fig.add_axes([0.0, 0.08, 1.0, 0.81])
+    fig_h = 7.6
+    fig = plt.figure(figsize=(10.2, fig_h))
+    top = (header_height(subtitle) + 0.08) / fig_h
+    ax = fig.add_axes([0.0, 0.08, 1.0, 1.0 - 0.08 - top])
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_xlim(-2.08, 2.08)
@@ -270,8 +273,10 @@ def cassette_map(outdir: Path, stem: str, *, segments: list[tuple[str, str, str]
     exactly the error this figure exists to rule out.
     """
     rows = len(peptide_rows)
-    fig = plt.figure(figsize=(12.6, 4.2 + 1.35 * rows))
-    ax = fig.add_axes([0.045, 0.045, 0.93, 0.80])
+    fig_h = 4.2 + 1.35 * rows
+    fig = plt.figure(figsize=(12.6, fig_h))
+    top = (header_height(subtitle) + 0.08) / fig_h
+    ax = fig.add_axes([0.045, 0.045, 0.93, 1.0 - 0.045 - top])
     ax.axis("off")
     ax.set_ylim(0, 1.18)
     ax.set_xlim(0, 1)
@@ -336,8 +341,10 @@ def insert_restriction_map(outdir: Path, stem: str, *, length: int,
                            non_cutters: list[str], number: str, title: str,
                            subtitle: str = "", note: str = "") -> list[Path]:
     rows = max(len(cutters), 1)
-    fig = plt.figure(figsize=(10.4, 4.0 + 0.30 * rows))
-    ax = fig.add_axes([0.06, 0.34, 0.90, 0.46])
+    fig_h = 4.0 + 0.30 * rows
+    fig = plt.figure(figsize=(10.4, fig_h))
+    top = (header_height(subtitle) + 0.12) / fig_h
+    ax = fig.add_axes([0.06, 0.34, 0.90, max(0.30, 1.0 - 0.34 - top)])
     ax.set_xlim(-length * 0.02, length * 1.02)
     ax.set_ylim(-1.0, 0.34 + 0.26 * rows)
     ax.axis("off")
@@ -415,13 +422,15 @@ def primer_map(outdir: Path, stem: str, *, core_len: int,
     are actually distinguishable.
     """
     n = max(len(forwards), len(reverses))
-    fig_h = max(4.2, 2.6 + 0.46 * n)
+    fig_h = max(4.4, 2.6 + 0.46 * n)
     fig = plt.figure(figsize=(13.0, fig_h))
     gap = 0.065
     # Reserve bottom 1.12 in (footer at 0.18 in, legend at 0.46 in, x-axis
-    # labels above 0.72 in) and top 1.08 in for title_block + subplot titles.
+    # labels above 0.72 in) and header_height(subtitle) + 0.38 in at the top
+    # so subplot titles clear the figure subtitle.
     bot = 1.12 / fig_h
-    ax_h = max(0.35, 1.0 - bot - 1.08 / fig_h)
+    top = (header_height(subtitle) + 0.38) / fig_h
+    ax_h = max(0.35, 1.0 - bot - top)
     axL = fig.add_axes([0.055, bot, 0.42, ax_h])
     axR = fig.add_axes([0.055 + 0.42 + gap, bot, 0.42, ax_h])
 
@@ -519,8 +528,11 @@ def simulated_gel(outdir: Path, stem: str, *, lanes: list[tuple[str, list[int]]]
     """lanes: (lane label, [fragment sizes in bp]). A ladder lane is prepended."""
     all_lanes = [("1 kb ladder", LADDER_1KB)] + lanes
     n = len(all_lanes)
-    fig = plt.figure(figsize=(1.35 * n + 3.4, 6.6))
-    ax = fig.add_axes([0.16, 0.09, 0.80, 0.76])
+    fig_h = 6.6
+    fig = plt.figure(figsize=(1.35 * n + 3.4, fig_h))
+    bot = 0.60 / fig_h
+    top = (header_height(subtitle) + 0.38) / fig_h
+    ax = fig.add_axes([0.16, bot, 0.80, 1.0 - bot - top])
 
     lo, hi = 200, 12000
     def mig(bp: int) -> float:
@@ -578,8 +590,11 @@ def sanger_coverage(outdir: Path, stem: str, *, construct_len: int,
                     reads: list[tuple[str, int, int]], number: str,
                     title: str, subtitle: str = "", note: str = ""
                     ) -> list[Path]:
-    fig = plt.figure(figsize=(10.4, 3.3 + 0.5 * len(reads)))
-    ax = fig.add_axes([0.13, 0.17, 0.84, 0.58])
+    fig_h = 3.3 + 0.5 * len(reads)
+    fig = plt.figure(figsize=(10.4, fig_h))
+    bot = 0.56 / fig_h
+    top = (header_height(subtitle) + 0.12) / fig_h
+    ax = fig.add_axes([0.13, bot, 0.84, max(0.40, 1.0 - bot - top)])
     lo = max(0, insert_start - 600)
     hi = min(construct_len, insert_end + 600)
     ax.set_xlim(lo, hi)
@@ -659,7 +674,8 @@ def enzyme_score_chart(outdir: Path, stem: str, *, rows: list[dict],
     fig_h = 2.0 + 0.44 * len(rows) + (0.45 if extra else 0.0)
     fig = plt.figure(figsize=(9.8, fig_h))
     bot = max(0.16, 0.95 / fig_h)
-    ax_h = max(0.45, 1.0 - bot - 0.95 / fig_h)
+    top = (header_height(subtitle) + 0.10) / fig_h
+    ax_h = max(0.40, 1.0 - bot - top)
     ax = fig.add_axes([0.27 if extra else 0.24, bot, 0.56, ax_h])
 
     # Assign y positions top-down, leaving an extra gap before any

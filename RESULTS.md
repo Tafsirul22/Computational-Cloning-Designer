@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Four defects identified during the initial round of testing were fixed in round 2, and three figure defects identified during the round-2 figure review were fixed in round 3 (including Fix 7, a defect introduced by Fix 2 when moving `XbaI + XhoI` to rank 41 pushed it off the top-12 enzyme chart—caught only by inspecting the rendered image). Seven regression tests were added to `tests/integration/test_pipeline.py`, and the full suite is green (`204 passed in 31.53s`). All three example runs (`bte401-corrected`, `bte401`, and `TP53_pET28a`) were regenerated and verified against expected outcomes, with full figures and tables published in [`examples/README.md`](examples/README.md).
+Four defects identified during the initial round of testing were fixed in round 2, three figure defects identified during the round-2 figure review were fixed in round 3 (including Fix 7, a defect introduced by Fix 2 when moving `XbaI + XhoI` to rank 41 pushed it off the top-12 enzyme chart—caught only by inspecting the rendered image), and two more defects were fixed in round 4 (Fixes 8 and 9). Notably, Fixes 5 and 8 were the same coordinate-system bug at opposite edges of the figure—hand-tuned fraction coordinates colliding with inch-positioned `provenance()` and `title_block()` strips—and the GitHub push had silently failed in earlier rounds (leaving `origin/main` with only the initial `LICENSE` commit). Nine regression tests were added to `tests/integration/test_pipeline.py`, and the full suite is green (`206 passed in 31.59s`). All three example runs (`bte401-corrected`, `bte401`, and `TP53_pET28a`) were regenerated and verified against expected outcomes, with full figures and tables published in [`examples/README.md`](examples/README.md).
 
 ## 2. Environment
 
@@ -14,7 +14,7 @@ Four defects identified during the initial round of testing were fixed in round 
 ## 3. Test suite
 
 - **Command:** `.\.venv\Scripts\python.exe -m pytest tests -q`
-- **Result:** `204 passed in 31.53s` (197 existing tests + 4 round-2 regression tests + 3 round-3 regression tests in `tests/integration/test_pipeline.py`)
+- **Result:** `206 passed in 31.59s` (197 existing tests + 4 round-2 + 3 round-3 + 2 round-4 regression tests in `tests/integration/test_pipeline.py`)
 
 ## 4. The four fixes
 
@@ -93,6 +93,27 @@ Four defects identified during the initial round of testing were fixed in round 
   - **After (`bte401`):** `#41 XbaI + XhoI (requested)` (`79.2`, grey bar) appears below the top 12 with a dashed separator; `bte401-corrected` and `TP53_pET28a` remain top-12 only.
 - **Regression test:** `test_enzyme_score_chart_includes_low_ranked_requested_pair` in `tests/integration/test_pipeline.py`.
 
+## 4c. Round 4 — Fixes 8–9
+
+### 4.8 Fix 8 — `title_block()` reserves no space, causing top-edge collisions
+
+- **Original finding:** In `fig_digest_gel.png` (all 3 runs), the subtitle `"1 % agarose, 1 kb ladder · in-silico prediction"` collided with `"1 kb ladder"` (`in-silico predikbtiadder`). In `fig_primer_map.png` (all 3 runs), `"5' terminus (start of the coding sequence)"` touched the descenders of `"Primer3 nearest-neighbour; ..."`.
+- **Cause:** `ccd/style.py`, `title_block()` (lines 167–183) drew eyebrow, title, and subtitle at `0.20`, `0.40`, and `0.74 in` from the top edge without returning or exposing the reserved strip height, while `ccd/figures.py` (`simulated_gel()` line 523, `primer_map()` line 426, and the other five figure functions) used hand-tuned fraction constants for axes tops.
+- **Change:** Added `header_height(subtitle="")` in `ccd/style.py` (`0.98 in` with subtitle, `0.70 in` without), had `title_block()` return it, and updated all seven figure functions in `ccd/figures.py` to derive their axes top from `header_height(subtitle)` plus per-figure clearance (`0.38 in` for `simulated_gel()` lane headers and `primer_map()` subplot titles).
+- **Observed before/after:**
+  - **Before:** `fig_digest_gel.png` subtitle overlapped `"1 kb ladder"`; `fig_primer_map.png` subplot title touched subtitle descenders.
+  - **After:** Clean separation in all 24 regenerated figures; verified via renderer bounding boxes for `simulated_gel` (3, 5, 7 lanes) and `primer_map` (3, 5, 8 candidates).
+- **Regression tests:** `test_simulated_gel_lane_headers_do_not_overlap_title_block` and `test_primer_map_subplot_titles_do_not_overlap_title_block` in `tests/integration/test_pipeline.py`.
+
+### 4.9 Fix 9 — `--outdir` CLI help text
+
+- **Original finding:** `run_designer.py` line 59 documented `--outdir` as `"override the output root"`, even though in interactive mode it seeds the prompt default.
+- **Cause:** `run_designer.py` (line 59) had not been updated when Fix 3 changed interactive `--outdir` handling.
+- **Change:** Reworded `help=` to `"output root (overrides --preset/--config; seeds prompt default in interactive mode)"`.
+- **Observed before/after:**
+  - **Before:** `override the output root`
+  - **After:** `output root (overrides --preset/--config; seeds prompt default in interactive mode)`
+
 ## 5. The three runs
 
 | Run | Enzyme pair | Verdict | Rejection reason (verbatim) | Construct length | Failed construct checks | Unresolved |
@@ -113,11 +134,10 @@ See [`examples/README.md`](examples/README.md) for the complete figure gallery a
 
 Opened all 8 regenerated figures per run (24 PNGs total):
 
-- **`fig_primer_map.png` (all 3 runs):** Legend and footer are cleanly separated. However, at the top-left, the subplot title `"5' terminus (start of the coding sequence)"` slightly touches the descenders of the figure subtitle `"Primer3 nearest-neighbour; ..."`.
-- **`fig_enzyme_scores.png` (all 3 runs):** Rejection reasons break cleanly on word boundaries with `…`; in `bte401`, `#41 XbaI + XhoI (requested)` appears below a dashed separator with `"outside top 12 (shown at true rank)"`.
-- **`fig_vector_before.png` & `fig_recombinant.png` (all 3 runs):** Clean; legend sits above the footer with no overlap.
-- **`fig_insert_restriction_map.png`, `fig_cassette.png`, `fig_sanger_coverage.png` (all 3 runs):** Clean; no label collisions or clipping.
-- **`fig_digest_gel.png` (all 3 runs):** The subtitle `"1 % agarose, 1 kb ladder · in-silico prediction"` collides directly with the `"1 kb ladder"` lane header (`in-silico predikbtiadder`).
+- **`fig_digest_gel.png` (all 3 runs):** Clean; `"1 kb ladder"` and all lane headers now sit cleanly below the subtitle.
+- **`fig_primer_map.png` (all 3 runs):** Clean; subplot titles sit cleanly below the subtitle, and the legend sits cleanly above the footer.
+- **`fig_enzyme_scores.png` (all 3 runs):** Clean; word-boundary truncation with `…`, and `bte401` shows `#41 XbaI + XhoI (requested)` below the dashed separator.
+- **`fig_vector_before.png`, `fig_recombinant.png`, `fig_insert_restriction_map.png`, `fig_cassette.png`, `fig_sanger_coverage.png` (all 3 runs):** Clean; no label collisions, overlaps, or clipping observed.
 
 ## 8. Limitations
 
@@ -128,6 +148,10 @@ Opened all 8 regenerated figures per run (24 PNGs total):
 
 ## 9. Remaining weaknesses
 
-1. **`fig_digest_gel.png` subtitle/lane-header collision (all 3 runs):** `"1 % agarose, 1 kb ladder · in-silico prediction"` overlaps `"1 kb ladder"` at the top-left of the gel.
-2. **`fig_primer_map.png` tight top-left title spacing (all 3 runs):** `"5' terminus (start of the coding sequence)"` slightly touches the descenders of `"Primer3 nearest-neighbour; ..."`.
-3. **Interactive prompt `Output directory` with `--outdir`:** While `--outdir` now seeds the prompt default, if the user types a *different* path at `Output directory [examples]:`, `run_designer.py` honours it (which is consistent), but `--outdir` is documented as `"override the output root"`—the help text could be clearer about whether it sets the default or forces the root.
+1. **Single-line `header_height()` assumption:** `header_height(subtitle)` assumes the title and subtitle each fit on a single line; an unusually long wrapped subtitle would exceed `0.98 in`.
+2. **No automated bounding-box check for `circular_plasmid_map` outer labels:** While all 24 regenerated figures are clean visually, very dense GenBank annotations could still crowd outer callout labels.
+
+## 10. Push status
+
+- **Remote URL:** `https://github.com/Tafsirul22/Computational-Cloning-Designer`
+- **Branch:** `main` (rebased onto `origin/main` root commit `9b9cf56` containing `LICENSE`)

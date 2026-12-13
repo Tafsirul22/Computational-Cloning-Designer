@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-13T23:55:29.406202</dc:date>
+    <dc:date>2026-12-14T00:10:19.264574</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -30,68 +30,68 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 111.825505 113.204945 
-L 740.817505 113.204945 
-L 740.817505 102.271418 
-L 111.825505 102.271418 
+    <path d="M 111.825505 109.616727 
+L 740.817505 109.616727 
+L 740.817505 97.285091 
+L 111.825505 97.285091 
 z
-" clip-path="url(#p427c2ed4ce)" style="fill: #eaeaea; stroke: #c8c8c8; stroke-linejoin: miter"/>
+" clip-path="url(#pc60b239eb5)" style="fill: #eaeaea; stroke: #c8c8c8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
-    <path d="M 304.07981 114.116073 
-L 688.908843 114.116073 
-L 688.908843 101.360291 
-L 304.07981 101.360291 
+    <path d="M 304.07981 110.644364 
+L 688.908843 110.644364 
+L 688.908843 96.257455 
+L 304.07981 96.257455 
 z
-" clip-path="url(#p427c2ed4ce)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pc60b239eb5)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 502.742591 153.294545 
-L 495.194687 158.761309 
-L 495.194687 156.255709 
-L 262.42471 156.255709 
-L 262.42471 150.333382 
-L 495.194687 150.333382 
-L 495.194687 147.827782 
+    <path d="M 502.742591 154.832727 
+L 495.194687 160.998545 
+L 495.194687 158.172545 
+L 262.42471 158.172545 
+L 262.42471 151.492909 
+L 495.194687 151.492909 
+L 495.194687 148.666909 
 z
-" clip-path="url(#p427c2ed4ce)" style="fill: #257de0"/>
+" clip-path="url(#pc60b239eb5)" style="fill: #257de0"/>
    </g>
    <g id="patch_5">
-    <path d="M 484.478432 198.850909 
-L 492.026336 193.384145 
-L 492.026336 195.889745 
-L 724.796313 195.889745 
-L 724.796313 201.812073 
-L 492.026336 201.812073 
-L 492.026336 204.317673 
+    <path d="M 484.478432 206.214545 
+L 492.026336 200.048727 
+L 492.026336 202.874727 
+L 724.796313 202.874727 
+L 724.796313 209.554364 
+L 492.026336 209.554364 
+L 492.026336 212.380364 
 z
-" clip-path="url(#p427c2ed4ce)" style="fill: #257de0"/>
+" clip-path="url(#pc60b239eb5)" style="fill: #257de0"/>
    </g>
    <g id="patch_6">
-    <path d="M 740.817505 244.407273 
-L 733.269601 249.874036 
-L 733.269601 247.368436 
-L 512.355306 247.368436 
-L 512.355306 241.446109 
-L 733.269601 241.446109 
-L 733.269601 238.940509 
+    <path d="M 740.817505 257.596364 
+L 733.269601 263.762182 
+L 733.269601 260.936182 
+L 512.355306 260.936182 
+L 512.355306 254.256545 
+L 733.269601 254.256545 
+L 733.269601 251.430545 
 z
-" clip-path="url(#p427c2ed4ce)" style="fill: #257de0"/>
+" clip-path="url(#pc60b239eb5)" style="fill: #257de0"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 7.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #ffffff" x="496.494326" y="109.807713" transform="rotate(-0 496.494326 109.807713)">insert</text>
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #ffffff" x="496.494326" y="105.52044" transform="rotate(-0 496.494326 105.52044)">insert</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="155.640014" transform="rotate(-0 102.390625 155.640014)">T7 promoter primer</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="157.178196" transform="rotate(-0 102.390625 157.178196)">T7 promoter primer</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="201.196378" transform="rotate(-0 102.390625 201.196378)">T7 terminator primer</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="208.560014" transform="rotate(-0 102.390625 208.560014)">T7 terminator primer</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="246.752741" transform="rotate(-0 102.390625 246.752741)">insert internal fwd</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: end; fill: #191919" x="102.390625" y="259.941832" transform="rotate(-0 102.390625 259.941832)">insert internal fwd</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #008a17" x="426.321505" y="274.964484" transform="rotate(-0 426.321505 274.964484)">insert fully covered</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Arial', 'Helvetica', sans-serif; text-anchor: middle; fill: #008a17" x="426.321505" y="291.765357" transform="rotate(-0 426.321505 291.765357)">insert fully covered</text>
    </g>
   </g>
   <g id="text_6">
@@ -108,8 +108,8 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p427c2ed4ce">
-   <rect x="111.825505" y="84.96" width="628.992" height="200.448"/>
+  <clipPath id="pc60b239eb5">
+   <rect x="111.825505" y="77.76" width="628.992" height="226.08"/>
   </clipPath>
  </defs>
 </svg>

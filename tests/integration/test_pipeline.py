@@ -559,3 +559,67 @@ def test_enzyme_score_chart_includes_low_ranked_requested_pair(tmp_path, monkeyp
     run(req, progress=lambda *a, **k: None)
     assert any("#41 XbaI + XhoI (requested)" in lbl for lbl in captured["labels"])
     assert any("outside top 12" in t for t in captured["texts"])
+
+
+def test_simulated_gel_lane_headers_do_not_overlap_title_block(tmp_path, monkeypatch):
+    """Gel lane headers at y=1.025 must sit strictly below the title_block
+    subtitle at 3, 5, and 7 lanes."""
+    from ccd import figures as F
+    import matplotlib.pyplot as plt
+
+    captured = {}
+
+    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
+        fig.canvas.draw()
+        r = fig.canvas.get_renderer()
+        # First 3 fig.texts are eyebrow, title, subtitle from title_block()
+        title_texts = fig.texts[:3]
+        captured["hdr_y0"] = min(t.get_window_extent(r).y0 for t in title_texts)
+        ax = fig.axes[0]
+        lane_headers = [t for t in ax.texts if t.get_position()[1] > 1.0]
+        captured["lane_y1"] = max(t.get_window_extent(r).y1 for t in lane_headers)
+        plt.close(fig)
+        return [outdir / f"{stem}.png"]
+
+    monkeypatch.setattr(F, "save", wrap_save)
+    for n_lanes in (2, 4, 6):  # +1 ladder = 3, 5, 7 lanes
+        lanes = [(f"lane {i+1}", [1200, 5200]) for i in range(n_lanes)]
+        F.simulated_gel(
+            tmp_path, f"gel_{n_lanes}", lanes=lanes,
+            number="Figure 7", title="Predicted diagnostic digest",
+            subtitle="1 % agarose, 1 kb ladder · in-silico prediction")
+        assert captured["lane_y1"] < captured["hdr_y0"], (
+            f"lanes={n_lanes+1}: lane_y1={captured['lane_y1']:.1f} >= "
+            f"hdr_y0={captured['hdr_y0']:.1f}")
+
+
+def test_primer_map_subplot_titles_do_not_overlap_title_block(tmp_path, monkeypatch):
+    """Primer-map subplot titles must sit strictly below the title_block
+    subtitle at 3, 5, and 8 candidates."""
+    from ccd import figures as F
+    import matplotlib.pyplot as plt
+
+    captured = {}
+
+    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
+        fig.canvas.draw()
+        r = fig.canvas.get_renderer()
+        title_texts = fig.texts[:3]
+        captured["hdr_y0"] = min(t.get_window_extent(r).y0 for t in title_texts)
+        captured["sub_y1"] = max(
+            ax.title.get_window_extent(r).y1 for ax in fig.axes)
+        plt.close(fig)
+        return [outdir / f"{stem}.png"]
+
+    monkeypatch.setattr(F, "save", wrap_save)
+    for n in (3, 5, 8):
+        rows = [{"name": f"F{i+1}", "anneal_len": 18 + i, "tail_len": 10,
+                 "tm": 60.0 + i * 0.5} for i in range(n)]
+        F.primer_map(
+            tmp_path, f"pm_{n}", core_len=1200,
+            forwards=rows, reverses=rows,
+            number="Figure 2", title="Primer placement at the insert termini",
+            subtitle="Primer3 nearest-neighbour; Na+ 50 mM, Mg2+ 1.5 mM")
+        assert captured["sub_y1"] < captured["hdr_y0"], (
+            f"n={n}: sub_y1={captured['sub_y1']:.1f} >= "
+            f"hdr_y0={captured['hdr_y0']:.1f}")

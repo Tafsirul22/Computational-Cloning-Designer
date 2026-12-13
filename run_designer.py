@@ -56,7 +56,8 @@ def main(argv=None) -> int:
                     help="run a stored configuration without prompting")
     ap.add_argument("--config", type=Path,
                     help="replay a saved request.json")
-    ap.add_argument("--outdir", default=None, help="override the output root")
+    ap.add_argument("--outdir", default=None,
+                    help="output root (overrides --preset/--config; seeds prompt default in interactive mode)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 

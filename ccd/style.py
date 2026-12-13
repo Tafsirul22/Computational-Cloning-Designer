@@ -164,9 +164,17 @@ def feature_class(name: str, ftype: str = "") -> str:
     return "other"
 
 
-def title_block(fig, number: str, title: str, subtitle: str = "") -> None:
+def header_height(subtitle: str = "") -> float:
+    """Height in inches of the top strip occupied by title_block()."""
+    return 0.98 if subtitle else 0.70
+
+
+def title_block(fig, number: str, title: str, subtitle: str = "") -> float:
     """Editorial caption stack: eyebrow, title, subtitle. Stacked rather than
-    inline so a long number and a long title can never collide."""
+    inline so a long number and a long title can never collide.
+
+    Returns the height in inches of the reserved top header strip.
+    """
     # Offsets are in inches, converted to figure fractions, so the stack
     # keeps the same optical spacing whether the figure is 3 inches tall or
     # 12. Fixed fractions collapse the gap on short figures and the subtitle
@@ -180,6 +188,7 @@ def title_block(fig, number: str, title: str, subtitle: str = "") -> None:
     if subtitle:
         fig.text(x, 1 - 0.74 / h, subtitle, ha="left", va="top",
                  fontsize=T_SUBTITLE, color=TEXT_SECONDARY)
+    return header_height(subtitle)
 
 
 def provenance(fig, text: str) -> None:
