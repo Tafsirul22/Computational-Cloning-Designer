@@ -121,3 +121,54 @@ design that would not work at the bench, for a reason computed from sequence.
   at a time.
 - No vector-side test covers an insert whose chosen site is absent from a real
   pET-28a MCS, because the surrogate's MCS is occupied by its own insert.
+
+---
+
+# Update — designer package (v0.2.0)
+
+`python -m pytest tests -q` → **197 passed**, no warnings, with
+`-W error::UserWarning` clean on every end-to-end run.
+
+The 35 new tests in `tests/integration/test_pipeline.py` cover the scoring
+model, assembly arithmetic, primer design, the interactive prompt and the full
+run. The marker case is asserted as a dual fixture at pipeline level: a run in
+which `XbaI + XhoI` is accepted, or in which its construct checks pass, fails
+the suite.
+
+## What the run established, and what it changed
+
+The engine, given only the sequences and the hard filters, selected
+**NdeI + XhoI** and rejected the assignment's pair for removing the ribosome
+binding site. That is AUDIT.md §2 G-01 reproduced by code rather than by
+reading a map.
+
+Five defects were found by running the thing and looking at every figure, not
+by the tests:
+
+| # | Defect | Why it mattered | Fix |
+|---|---|---|---|
+| 1 | The construct was spliced at the cut positions, so neither recognition site was regenerated | Every downstream digest prediction was wrong — the diagnostic gel would have shown one band where it should show two | `assemble.prepare_insert_fragment` builds the tailed amplicon and digests it, which is what actually happens at the bench |
+| 2 | Frame was checked on the ligated fragment's raw length | The fragment deliberately starts mid-codon inside the regenerated site, so the check reported a correct design as broken | Frame is read from the vector's start codon through to the first stop, and the insert's own protein must appear verbatim in it |
+| 3 | Both orderings of every pair were reported as accepted | `XhoI + NdeI` scores identically to `NdeI + XhoI` but would ligate the insert backwards | A pair is rejected when its upstream enzyme sits downstream in the vector |
+| 4 | With no insertion window, any two unique backbone sites qualified | The engine proposed `HpaI + MluI`, which excises a region near the origin | The expression cassette is inferred from promoter/RBS and terminator and applied as a hard filter |
+| 5 | A 200-site enzyme wrote every position into one label | `bbox_inches="tight"` expanded the saved PNG to 231 inches wide | Site lists and enzyme lists are truncated and wrapped; two tests assert figure dimensions stay sane |
+
+Three further corrections came from viewing the figures: the cassette figure
+translated arbitrary slices rather than the construct frame (it printed
+plausible-looking peptides that were not the ones the construct makes), the
+Sanger figure drew the reverse read pointing the wrong way, and the primer map
+drew five identical rows because all candidates are anchored at the same
+termini — it is now a base-resolution view of each terminus.
+
+The title block was also moved from figure-fraction to inch-based offsets, so
+the subtitle no longer rides into the title's descenders on short figures.
+
+## Still open
+
+- **G-07** (cleavage efficiency near a fragment end) is unresolved. No
+  machine-readable source was obtained — NEB returns HTTP 403 to automated
+  clients, and the second attempt was declined by the permission classifier.
+  The leader-base length remains a user input, documented as not validated,
+  and the report says so under Limitations.
+- Primer specificity is not checked against a genome or transcriptome.
+- Double-digest buffer compatibility and star activity are not modelled.

@@ -11,8 +11,58 @@ experimentally verified results.
 
 ## Status
 
-Specification and marker harness. See [AUDIT.md](AUDIT.md) for the audit of the
-development plan and the gap register that drives the build order.
+Working end-to-end designer (`ccd/`, v0.2.0) plus the marker harness that keeps
+it honest. See [AUDIT.md](AUDIT.md) for the audit of the development plan and
+the gap register that drives the build order.
+
+## Run it
+
+```powershell
+python run_designer.py
+```
+
+It asks for the gene, accession, vector and cloning intent, then writes one zip
+containing the report, every figure as 300 dpi PNG and SVG, the tables as CSV,
+the sequences as FASTA and a checksummed manifest.
+
+Two stored configurations run without prompting:
+
+```powershell
+python run_designer.py --preset bte401-corrected
+```
+
+```powershell
+python run_designer.py --preset bte401
+```
+
+`--config run.json` replays a saved request; `request.json` is written into
+every package, so any run can be reproduced exactly.
+
+### What a package contains
+
+| Path | Contents |
+|---|---|
+| `*_report.docx` | the report: gene identification, insert and primer design, enzyme selection, cloning approach, construction, amplification, verification, limitations, references and provenance |
+| `figures/` | restriction map, primer map, enzyme-score chart, annotated vector before and after, expression cassette with reading frame, predicted digest gel, predicted Sanger coverage — PNG at 300 dpi and SVG |
+| `tables/` | gene identification, 5 forward and 5 reverse primer candidates with full thermodynamics, primer pairings, ranked enzyme pairs, enzyme properties, construct validation, verification strategy, colony-PCR predictions, vector features, provenance |
+| `sequences/` | CDS, translated protein, tailed amplicon, recombinant plasmid |
+| `input/` | the retrieved record and the exact request that produced the run |
+| `MANIFEST.csv` | every file with a SHA-256 prefix |
+
+### The enzyme scoring model
+
+Hard filters run before any ranking, and a pair that fails one is never
+recommended whatever it scores: it must not cut the insert, must cut the vector
+exactly once, must leave ends incompatible with its partner, must not excise a
+protected vector feature, must lie inside the inferred expression cassette, and
+must be ordered so the insert goes in facing the promoter. Survivors are scored
+out of 100 on vector context, directionality, frame and tag compatibility,
+overhang quality, availability and insert margin. The weights and the formula
+are printed in the report.
+
+On the BTE401 marker case the engine derives **NdeI + XhoI** on its own and
+rejects the assignment's XbaI + XhoI because the digest removes the ribosome
+binding site — the finding recorded by hand as G-01 in AUDIT.md.
 
 ## The marker harness
 
@@ -62,6 +112,19 @@ Requires Biopython. See AUDIT.md §3.6 for why this strategy retires gap G-07.
 ## Layout
 
 ```
+ccd/
+  inputs.py                       interactive request, saved as request.json
+  retrieve.py                     NCBI fetch, caching and provenance
+  enzymes.py                      hard filters and the weighted scoring model
+  primers.py                      anchored candidate design, primer3 metrics
+  assemble.py                     amplicon digest, ligation, construct checks
+  verify.py                       digest, colony-PCR and Sanger predictions
+  figures.py                      the eight figures
+  style.py                        the shared design system
+  report.py                       DOCX layout
+  package.py                      CSV/JSON/FASTA writers, manifest, zip
+  pipeline.py                     the orchestrator
+run_designer.py                   entry point
 engines/assembly/
   overlap_primer_design.py        Gibson / In-Fusion / LIC / USER primer design
 tests/marker/

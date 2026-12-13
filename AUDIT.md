@@ -405,3 +405,55 @@ not the assignment's pET-28a-H2A.1 plasmid. Conclusions G-01 and G-03 rest on
 the XbaI → RBS → start-codon spacing, which is a fixed property of the pET-28a
 backbone, so they transfer; the absolute coordinates do not. Re-run the harness
 against the real plasmid before quoting any position in a report.
+
+---
+
+## 7. Implementation record (v0.2.0)
+
+The gaps below are now closed in code rather than only described. Each row
+names the module that enforces it and the test that would catch a regression.
+
+| Gap | Status | Enforced by | Regression test |
+|---|---|---|---|
+| G-01 digest removes the RBS | **closed** | `enzymes.evaluate_pair` hard filter H5, with the RBS located from sequence when unannotated (`pipeline._protected`) | `test_xbai_xhoi_rejected_for_removing_the_rbs`, `test_marker_preset_is_still_a_dual_fixture` |
+| G-02 retained native stop blocks the C-terminal tag | **closed** | `keep_native_stop` drives the insert, and the C-tag check reads the construct ORF | `test_construct_reconstitutes_the_tagged_reading_frame` |
+| G-03 reported deletion interval | documented | — | — |
+| frame across both junctions | **closed** | `assemble.validate` with `orf_start` and `insert_peptide` | `test_construct_reconstitutes_the_tagged_reading_frame` |
+| directional cloning | **closed** | compatibility check plus the vector-order filter | `test_inverted_pair_ordering_is_rejected` |
+| insert must land in the transcription unit | **closed** | `pipeline._cassette_window` as a hard filter | `test_window_excludes_backbone_sites` |
+| recognition sites regenerated on ligation | **closed** | `assemble.prepare_insert_fragment` | `test_tailed_fragment_regenerates_both_sites`, `test_junctions_restore_the_recognition_sequences` |
+| G-07 cleavage near a fragment end | **open** | — | — |
+
+### Scoring model
+
+```
+score = Σ wᵢ · sᵢ   over  vector_context 20, directionality 20,
+                          frame_and_tags 20, overhang 15,
+                          availability 15, insert_margin 10
+```
+
+Each `sᵢ ∈ [0, 1]`; weights sum to 100 and that is asserted by
+`test_weights_sum_to_one_hundred`. The score ranks only pairs that have already
+passed every hard filter — a rejected pair is reported with its score and its
+reason so the reader can see why it was excluded, and `enzymes.formula_text()`
+prints the model into the report.
+
+### Isoschizomer collapsing
+
+`enzymes._collapse_isoschizomers` keeps one representative per cut signature
+(`elucidate()`), preferring an Addgene Open Enzyme, then the most widely
+supplied. Without it the ranking is padded with rows that differ only in
+supplier name. An explicit shortlist is never collapsed.
+
+### What the engine produced on the marker case
+
+Given `NM_024334.3` and the pET-28a derivative, with no enzyme specified, it
+selected **NdeI + XhoI**, excised 1,545 bp, placed a 1,202 bp fragment and
+produced a 6,493 bp construct whose reading frame is
+
+```
+MGSSHHHHHHSSGLVPRGSH · TMEM43 (400 aa) · LEHHHHHH *        428 aa
+```
+
+This is the corrective design recommended in §2, reached from sequence by the
+filters alone.
