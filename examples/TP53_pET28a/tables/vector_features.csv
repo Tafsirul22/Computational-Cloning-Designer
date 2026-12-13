@@ -1,0 +1,14 @@
+feature,class,start,end,length_bp,strand
+f1 ori,origin,12,467,456,+
+aph(3')-Ia,marker,560,1375,816,-
+ori,origin,1497,2085,589,+
+rop,other,2515,2706,192,-
+lacI,regulatory,3515,4597,1083,-
+lacI promoter,promoter,4598,4675,78,-
+T7 promoter,promoter,4984,5002,19,+
+lac operator,regulatory,5003,5027,25,+
+6xHis tag,tag,5083,5100,18,+
+thrombin site,tag,5110,5127,18,+
+TDT12,other,5132,6672,1541,+
+6xHis tag,tag,6679,6699,21,+
+T7 terminator,terminator,6763,6810,48,+

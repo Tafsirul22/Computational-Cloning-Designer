@@ -1,0 +1,12 @@
+item,value
+Gene symbol,TP53
+Organism,Homo sapiens
+Accession (version),NM_000546.6
+"CDS coordinates (1-based, on the mRNA)",143..1324
+CDS length,"1,182 bp"
+Codons,394
+Protein length,393 aa
+GC content,56.9 %
+Start / stop codon,ATG / TGA
+Translation matches the record,yes
+Ambiguous bases,0

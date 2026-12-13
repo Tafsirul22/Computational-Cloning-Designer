@@ -1,0 +1,4 @@
+method,purpose,expected evidence,limitation
+Colony PCR,screen transformants for the intended insert,"vector forward + vector reverse: 1,481 bp; vector forward + insert reverse: 1,331 bp; insert forward + vector reverse: 1,331 bp",does not establish the insert sequence or exclude point mutations
+Diagnostic restriction digest,confirm construct architecture and fragment sizes,"5,291 bp, 1,181 bp",approximate sizes on a gel do not confirm the exact nucleotide sequence
+Sanger sequencing,read the insert and both junctions,predicted reads cover the entire insert,coverage depends on primer placement and read quality; both junctions must be read

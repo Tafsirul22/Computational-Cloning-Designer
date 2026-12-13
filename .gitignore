@@ -8,3 +8,4 @@ tests/marker/last_run.json
 # Generated packages
 output/
 dist/
+examples/*.zip

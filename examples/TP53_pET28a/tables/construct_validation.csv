@@ -1,0 +1,11 @@
+check,result,detail
+insert identity,PASS,"1,181 bp placed; identical to the amplified insert"
+insert orientation,PASS,"sense strand, as designed"
+construct length,PASS,"6,835 - 1,544 excised + 1,181 insert = 6,472 bp"
+open reading frame,PASS,"421 aa from the vector start codon at 5,071 to the first stop"
+insert translated in frame,PASS,the reading frame runs through the entire insert
+insert protein present in the reading frame,PASS,all 393 residues of the insert appear in frame at position 21
+5' junction,PASS,GCCGCGCGGCAGCCA|TATGGAGGAGCCGCA
+3' junction,PASS,GGCCTGACTCAGACC|TCGAGCACCACCACC
+N-terminal tag in frame,PASS,20 aa upstream fusion: MGSSHHHHHHSSGLVPRGSH
+C-terminal tag fused,PASS,8 aa downstream fusion: LEHHHHHH

@@ -1,0 +1,12 @@
+item,value
+Gene symbol,TMEM43
+Organism,Homo sapiens
+Accession (version),NM_024334.3
+"CDS coordinates (1-based, on the mRNA)",143..1345
+CDS length,"1,203 bp"
+Codons,401
+Protein length,400 aa
+GC content,55.5 %
+Start / stop codon,ATG / TGA
+Translation matches the record,yes
+Ambiguous bases,0

@@ -1,0 +1,3 @@
+identifier,source,url,retrieved_at,checksum,length,local_path
+NM_024334.3,user-supplied file,https://www.ncbi.nlm.nih.gov/nuccore/NM_024334,2026-12-13T16:16:45+00:00,sha256:a03b590f224a0d0a,3230,E:\Claude\computational-cloning-designer\tests\marker\fixtures\NM_024334.gb
+OL989372.1,user-supplied file,https://www.ncbi.nlm.nih.gov/nuccore/OL989372_pET28a_derivative,2026-12-13T16:16:46+00:00,sha256:18b51f3c4804e975,6835,E:\Claude\computational-cloning-designer\tests\marker\fixtures\OL989372_pET28a_derivative.gb

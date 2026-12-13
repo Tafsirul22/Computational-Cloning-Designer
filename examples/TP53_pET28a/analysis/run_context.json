@@ -1,0 +1,1174 @@
+{
+  "software": "Computational Cloning Designer 0.2.0",
+  "request": {
+    "project_name": "TP53_pET28a",
+    "gene_symbol": "TP53",
+    "organism": "Homo sapiens",
+    "accession": "tests/marker/fixtures/NM_000546.gb",
+    "cds_span": null,
+    "vector_name": "pET-28a(+) derivative",
+    "vector_file": "tests/marker/fixtures/OL989372_pET28a_derivative.gb",
+    "expression_host": "Escherichia coli BL21(DE3)",
+    "cloning_host": "Escherichia coli DH5-alpha",
+    "strategy": "restriction",
+    "want_n_terminal_tag": true,
+    "want_c_terminal_tag": true,
+    "keep_native_stop": false,
+    "directional": true,
+    "forward_enzyme": "",
+    "reverse_enzyme": "",
+    "enzyme_shortlist": [],
+    "restrict_to_addgene_open": false,
+    "primer_candidates": 5,
+    "leader_bases": "TTTT",
+    "outdir": "examples",
+    "author": "",
+    "course": "BTE401",
+    "created_at": "2026-12-13T17:34:58+00:00"
+  },
+  "blocking": [],
+  "captions": {
+    "insert_map": "Figure 1. Restriction sites within the TP53 coding sequence. Enzymes listed below the axis have no site and remain usable for this design.",
+    "primer_map": "Figure 2. Annealing footprints and 5' cloning tails at base resolution. All candidates are anchored at the coding sequence's ends and differ only in how far they reach inward; the tails are not templated and do not anneal in the first cycle.",
+    "enzyme_scores": "Figure 3. Weighted suitability score for each enzyme pair. Grey bars failed a mandatory filter and are shown for transparency only.",
+    "vector_before": "Figure 4. The starting vector before cloning, with the selected restriction sites marked.",
+    "vector_after": "Figure 5. The recombinant plasmid. The 1,544 bp fragment between the two sites is replaced by the 1,179 bp insert.",
+    "cassette": "Figure 6. Reading-frame context across both junctions. Each amino acid sits beneath its own codon.",
+    "gel": "Figure 7. Predicted fragment sizes. This is a computed prediction, not a photograph of a performed digest.",
+    "sanger": "Figure 8. Predicted read coverage over the insert and both junctions."
+  },
+  "tables": {
+    "gene": [
+      {
+        "item": "Gene symbol",
+        "value": "TP53"
+      },
+      {
+        "item": "Organism",
+        "value": "Homo sapiens"
+      },
+      {
+        "item": "Accession (version)",
+        "value": "NM_000546.6"
+      },
+      {
+        "item": "CDS coordinates (1-based, on the mRNA)",
+        "value": "143..1324"
+      },
+      {
+        "item": "CDS length",
+        "value": "1,182 bp"
+      },
+      {
+        "item": "Codons",
+        "value": "394"
+      },
+      {
+        "item": "Protein length",
+        "value": "393 aa"
+      },
+      {
+        "item": "GC content",
+        "value": "56.9 %"
+      },
+      {
+        "item": "Start / stop codon",
+        "value": "ATG / TGA"
+      },
+      {
+        "item": "Translation matches the record",
+        "value": "yes"
+      },
+      {
+        "item": "Ambiguous bases",
+        "value": "0"
+      }
+    ],
+    "primers": [
+      {
+        "name": "F1",
+        "direction": "forward",
+        "anneal": "ATGGAGGAGCCGCAGTCAGA",
+        "tail": "TTTTCATATG",
+        "tm": 65.50427592793017,
+        "gc": 60.0,
+        "hairpin_tm": 40.6555467158002,
+        "homodimer_tm": -7.946786431366547,
+        "end_stability": -0.4614212289246825,
+        "score": 69.0,
+        "warnings": "Tm 65.5 C is 5.5 C from the 60 C target; moderate hairpin, Tm 40.7 C; no 3' G/C clamp",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGA",
+        "total_length": 30,
+        "anneal_length": 20
+      },
+      {
+        "name": "F2",
+        "direction": "forward",
+        "anneal": "ATGGAGGAGCCGCAGTCAGAT",
+        "tail": "TTTTCATATG",
+        "tm": 65.64243985003316,
+        "gc": 57.14285714285714,
+        "hairpin_tm": 40.6555467158002,
+        "homodimer_tm": -7.946786431366547,
+        "end_stability": 0.21377877107841778,
+        "score": 68.4,
+        "warnings": "Tm 65.6 C is 5.6 C from the 60 C target; moderate hairpin, Tm 40.7 C; no 3' G/C clamp",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGAT",
+        "total_length": 31,
+        "anneal_length": 21
+      },
+      {
+        "name": "F3",
+        "direction": "forward",
+        "anneal": "ATGGAGGAGCCGCAGTCAGATC",
+        "tail": "TTTTCATATG",
+        "tm": 66.2641807662618,
+        "gc": 59.09090909090909,
+        "hairpin_tm": 40.6555467158002,
+        "homodimer_tm": -7.946786431366547,
+        "end_stability": -2.112063686770951,
+        "score": 68.0,
+        "warnings": "Tm 66.3 C is 6.3 C from the 60 C target; moderate hairpin, Tm 40.7 C",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATC",
+        "total_length": 32,
+        "anneal_length": 22
+      },
+      {
+        "name": "F4",
+        "direction": "forward",
+        "anneal": "ATGGAGGAGCCGCAGTCAGATCCTAG",
+        "tail": "TTTTCATATG",
+        "tm": 69.05609276884547,
+        "gc": 57.692307692307686,
+        "hairpin_tm": 37.29902947683456,
+        "homodimer_tm": -0.3844011783505721,
+        "end_stability": -1.5645086867709432,
+        "score": 68.0,
+        "warnings": "Tm 69.1 C is 9.1 C from the 60 C target; moderate hairpin, Tm 37.3 C",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAG",
+        "total_length": 36,
+        "anneal_length": 26
+      },
+      {
+        "name": "F5",
+        "direction": "forward",
+        "anneal": "ATGGAGGAGCCGCAGTCAGATCCTAGC",
+        "tail": "TTTTCATATG",
+        "tm": 71.0322374378917,
+        "gc": 59.25925925925925,
+        "hairpin_tm": 37.29902947683456,
+        "homodimer_tm": -0.3844011783505721,
+        "end_stability": -1.7482712289277842,
+        "score": 68.0,
+        "warnings": "Tm 71.0 C is 11.0 C from the 60 C target; moderate hairpin, Tm 37.3 C",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAGC",
+        "total_length": 37,
+        "anneal_length": 27
+      },
+      {
+        "name": "R1",
+        "direction": "reverse",
+        "anneal": "GTCTGAGTCAGGCCCTTCT",
+        "tail": "TTTTCTCGAG",
+        "tm": 60.76528928339394,
+        "gc": 57.89473684210527,
+        "hairpin_tm": 28.613930383978186,
+        "homodimer_tm": 23.925224440200452,
+        "end_stability": -2.888274144611023,
+        "score": 94.9,
+        "warnings": "no 3' G/C clamp",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCT",
+        "total_length": 29,
+        "anneal_length": 19
+      },
+      {
+        "name": "R2",
+        "direction": "reverse",
+        "anneal": "GTCTGAGTCAGGCCCTTCTG",
+        "tail": "TTTTCTCGAG",
+        "tm": 62.044530592089245,
+        "gc": 60.0,
+        "hairpin_tm": 36.16885700627387,
+        "homodimer_tm": 23.925224440200452,
+        "end_stability": -2.6129846446172085,
+        "score": 84.8,
+        "warnings": "moderate hairpin, Tm 36.2 C",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTG",
+        "total_length": 30,
+        "anneal_length": 20
+      },
+      {
+        "name": "R3",
+        "direction": "reverse",
+        "anneal": "GTCTGAGTCAGGCCCTTC",
+        "tail": "TTTTCTCGAG",
+        "tm": 59.168060616273294,
+        "gc": 61.111111111111114,
+        "hairpin_tm": 28.613930383978186,
+        "homodimer_tm": 23.925224440200452,
+        "end_stability": -2.069104144614117,
+        "score": 84.7,
+        "warnings": "GC 61% outside 40-60%",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTC",
+        "total_length": 28,
+        "anneal_length": 18
+      },
+      {
+        "name": "R4",
+        "direction": "reverse",
+        "anneal": "GTCTGAGTCAGGCCCTTCTGT",
+        "tail": "TTTTCTCGAG",
+        "tm": 63.67109737064516,
+        "gc": 57.14285714285714,
+        "hairpin_tm": 36.254261618194846,
+        "homodimer_tm": 23.925224440200452,
+        "end_stability": -0.3796679156925311,
+        "score": 76.3,
+        "warnings": "Tm 63.7 C is 3.7 C from the 60 C target; moderate hairpin, Tm 36.3 C; no 3' G/C clamp",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTGT",
+        "total_length": 31,
+        "anneal_length": 21
+      },
+      {
+        "name": "R5",
+        "direction": "reverse",
+        "anneal": "GTCTGAGTCAGGCCCTTCTGTC",
+        "tail": "TTTTCTCGAG",
+        "tm": 64.40481543868668,
+        "gc": 59.09090909090909,
+        "hairpin_tm": 36.254261618194846,
+        "homodimer_tm": 23.925224440200452,
+        "end_stability": -1.5751458735387933,
+        "score": 75.4,
+        "warnings": "Tm 64.4 C is 4.4 C from the 60 C target; moderate hairpin, Tm 36.3 C",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTGTC",
+        "total_length": 32,
+        "anneal_length": 22
+      }
+    ],
+    "final_primers": [
+      {
+        "name": "F1",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGA",
+        "total_length": 30,
+        "tm": 65.5,
+        "gc": 60.0
+      },
+      {
+        "name": "F2",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGAT",
+        "total_length": 31,
+        "tm": 65.6,
+        "gc": 57.1
+      },
+      {
+        "name": "F3",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATC",
+        "total_length": 32,
+        "tm": 66.3,
+        "gc": 59.1
+      },
+      {
+        "name": "F4",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAG",
+        "total_length": 36,
+        "tm": 69.1,
+        "gc": 57.7
+      },
+      {
+        "name": "F5",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAGC",
+        "total_length": 37,
+        "tm": 71.0,
+        "gc": 59.3
+      },
+      {
+        "name": "R1",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCT",
+        "total_length": 29,
+        "tm": 60.8,
+        "gc": 57.9
+      },
+      {
+        "name": "R2",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTG",
+        "total_length": 30,
+        "tm": 62.0,
+        "gc": 60.0
+      },
+      {
+        "name": "R3",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTC",
+        "total_length": 28,
+        "tm": 59.2,
+        "gc": 61.1
+      },
+      {
+        "name": "R4",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTGT",
+        "total_length": 31,
+        "tm": 63.7,
+        "gc": 57.1
+      },
+      {
+        "name": "R5",
+        "full_sequence": "TTTTCTCGAGGTCTGAGTCAGGCCCTTCTGTC",
+        "total_length": 32,
+        "tm": 64.4,
+        "gc": 59.1
+      }
+    ],
+    "primer_pairs": [
+      {
+        "pair": "F1 + R5",
+        "forward": "F1",
+        "reverse": "R5",
+        "forward_tm": 65.5,
+        "reverse_tm": 64.4,
+        "tm_difference": 1.1,
+        "heterodimer_tm": 20.0,
+        "amplicon_bp": 1199,
+        "pair_score": 68.9,
+        "flags": "none"
+      },
+      {
+        "pair": "F2 + R5",
+        "forward": "F2",
+        "reverse": "R5",
+        "forward_tm": 65.6,
+        "reverse_tm": 64.4,
+        "tm_difference": 1.2,
+        "heterodimer_tm": 22.2,
+        "amplicon_bp": 1199,
+        "pair_score": 68.2,
+        "flags": "none"
+      },
+      {
+        "pair": "F1 + R1",
+        "forward": "F1",
+        "reverse": "R1",
+        "forward_tm": 65.5,
+        "reverse_tm": 60.8,
+        "tm_difference": 4.7,
+        "heterodimer_tm": 20.0,
+        "amplicon_bp": 1199,
+        "pair_score": 67.7,
+        "flags": "Tm mismatch 4.7 C"
+      },
+      {
+        "pair": "F1 + R4",
+        "forward": "F1",
+        "reverse": "R4",
+        "forward_tm": 65.5,
+        "reverse_tm": 63.7,
+        "tm_difference": 1.8,
+        "heterodimer_tm": 20.0,
+        "amplicon_bp": 1199,
+        "pair_score": 67.2,
+        "flags": "none"
+      },
+      {
+        "pair": "F2 + R1",
+        "forward": "F2",
+        "reverse": "R1",
+        "forward_tm": 65.6,
+        "reverse_tm": 60.8,
+        "tm_difference": 4.9,
+        "heterodimer_tm": 22.2,
+        "amplicon_bp": 1199,
+        "pair_score": 67.0,
+        "flags": "Tm mismatch 4.9 C"
+      },
+      {
+        "pair": "F1 + R2",
+        "forward": "F1",
+        "reverse": "R2",
+        "forward_tm": 65.5,
+        "reverse_tm": 62.0,
+        "tm_difference": 3.5,
+        "heterodimer_tm": 20.0,
+        "amplicon_bp": 1199,
+        "pair_score": 66.5,
+        "flags": "Tm mismatch 3.5 C"
+      },
+      {
+        "pair": "F3 + R1",
+        "forward": "F3",
+        "reverse": "R1",
+        "forward_tm": 66.3,
+        "reverse_tm": 60.8,
+        "tm_difference": 5.5,
+        "heterodimer_tm": 22.2,
+        "amplicon_bp": 1199,
+        "pair_score": 66.5,
+        "flags": "Tm mismatch 5.5 C"
+      },
+      {
+        "pair": "F4 + R1",
+        "forward": "F4",
+        "reverse": "R1",
+        "forward_tm": 69.1,
+        "reverse_tm": 60.8,
+        "tm_difference": 8.3,
+        "heterodimer_tm": 24.7,
+        "amplicon_bp": 1199,
+        "pair_score": 66.5,
+        "flags": "Tm mismatch 8.3 C"
+      },
+      {
+        "pair": "F5 + R1",
+        "forward": "F5",
+        "reverse": "R1",
+        "forward_tm": 71.0,
+        "reverse_tm": 60.8,
+        "tm_difference": 10.3,
+        "heterodimer_tm": 24.7,
+        "amplicon_bp": 1199,
+        "pair_score": 66.5,
+        "flags": "Tm mismatch 10.3 C"
+      },
+      {
+        "pair": "F2 + R4",
+        "forward": "F2",
+        "reverse": "R4",
+        "forward_tm": 65.6,
+        "reverse_tm": 63.7,
+        "tm_difference": 2.0,
+        "heterodimer_tm": 22.2,
+        "amplicon_bp": 1199,
+        "pair_score": 66.4,
+        "flags": "none"
+      }
+    ],
+    "enzyme_pairs": [
+      {
+        "rank": 1,
+        "pair": "NdeI + XhoI",
+        "score": 94.8,
+        "verdict": "accepted",
+        "excised_bp": 1545,
+        "features_removed": "none",
+        "reason": "passes every hard filter"
+      },
+      {
+        "rank": 2,
+        "pair": "NdeI + PspXI",
+        "score": 89.5,
+        "verdict": "accepted",
+        "excised_bp": 1545,
+        "features_removed": "none",
+        "reason": "passes every hard filter"
+      },
+      {
+        "rank": 3,
+        "pair": "ApaI + MluI",
+        "score": 100.0,
+        "verdict": "REJECTED",
+        "excised_bp": 204,
+        "features_removed": "none",
+        "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 4,
+        "pair": "MluI + ApaI",
+        "score": 100.0,
+        "verdict": "REJECTED",
+        "excised_bp": 204,
+        "features_removed": "none",
+        "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 5,
+        "pair": "ApaI + BssHII",
+        "score": 97.0,
+        "verdict": "REJECTED",
+        "excised_bp": 209,
+        "features_removed": "none",
+        "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 6,
+        "pair": "BssHII + ApaI",
+        "score": 97.0,
+        "verdict": "REJECTED",
+        "excised_bp": 209,
+        "features_removed": "none",
+        "reason": "BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 7,
+        "pair": "ApaI + HpaI",
+        "score": 95.1,
+        "verdict": "REJECTED",
+        "excised_bp": 300,
+        "features_removed": "none",
+        "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 8,
+        "pair": "HpaI + ApaI",
+        "score": 95.1,
+        "verdict": "REJECTED",
+        "excised_bp": 300,
+        "features_removed": "none",
+        "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 9,
+        "pair": "HpaI + MluI",
+        "score": 95.1,
+        "verdict": "REJECTED",
+        "excised_bp": 503,
+        "features_removed": "none",
+        "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 10,
+        "pair": "MluI + HpaI",
+        "score": 95.1,
+        "verdict": "REJECTED",
+        "excised_bp": 503,
+        "features_removed": "none",
+        "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 11,
+        "pair": "ApaI + PspOMI",
+        "score": 94.8,
+        "verdict": "REJECTED",
+        "excised_bp": 5,
+        "features_removed": "none",
+        "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 12,
+        "pair": "MluI + PspOMI",
+        "score": 94.8,
+        "verdict": "REJECTED",
+        "excised_bp": 208,
+        "features_removed": "none",
+        "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 13,
+        "pair": "PspOMI + ApaI",
+        "score": 94.8,
+        "verdict": "REJECTED",
+        "excised_bp": 5,
+        "features_removed": "none",
+        "reason": "PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 14,
+        "pair": "PspOMI + MluI",
+        "score": 94.8,
+        "verdict": "REJECTED",
+        "excised_bp": 208,
+        "features_removed": "none",
+        "reason": "PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 15,
+        "pair": "XhoI + NdeI",
+        "score": 94.8,
+        "verdict": "REJECTED",
+        "excised_bp": 1545,
+        "features_removed": "none",
+        "reason": "XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
+      },
+      {
+        "rank": 16,
+        "pair": "NcoI + XhoI",
+        "score": 94.2,
+        "verdict": "REJECTED",
+        "excised_bp": 1605,
+        "features_removed": "none",
+        "reason": "NcoI cuts the insert at 477"
+      },
+      {
+        "rank": 17,
+        "pair": "XhoI + NcoI",
+        "score": 94.2,
+        "verdict": "REJECTED",
+        "excised_bp": 1605,
+        "features_removed": "none",
+        "reason": "NcoI cuts the insert at 477; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
+      },
+      {
+        "rank": 18,
+        "pair": "ApaI + HincII",
+        "score": 92.9,
+        "verdict": "REJECTED",
+        "excised_bp": 300,
+        "features_removed": "none",
+        "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; HincII site at 3,741 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 19,
+        "pair": "HincII + ApaI",
+        "score": 92.9,
+        "verdict": "REJECTED",
+        "excised_bp": 300,
+        "features_removed": "none",
+        "reason": "HincII site at 3,741 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 20,
+        "pair": "HincII + MluI",
+        "score": 92.9,
+        "verdict": "REJECTED",
+        "excised_bp": 503,
+        "features_removed": "none",
+        "reason": "HincII site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+      }
+    ],
+    "enzyme_facts": [
+      {
+        "enzyme": "AarI",
+        "recognition": "CACCTGC",
+        "cut": "CACCTGCNNNN^NNNN_N",
+        "overhang": "NNNN",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "AatII",
+        "recognition": "GACGTC",
+        "cut": "G_ACGT^C",
+        "overhang": "ACGT",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 6,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AbsI",
+        "recognition": "CCTCGAGG",
+        "cut": "CC^TCGA_GG",
+        "overhang": "TCGA",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "Acc16I",
+        "recognition": "TGCGCA",
+        "cut": "TGC^_GCA",
+        "overhang": "blunt",
+        "end": "blunt",
+        "sites_in_insert": 0,
+        "sites_in_vector": 1,
+        "suppliers": 2,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "Acc65I",
+        "recognition": "GGTACC",
+        "cut": "G^GTAC_C",
+        "overhang": "GTAC",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 4,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AccBSI",
+        "recognition": "CCGCTC",
+        "cut": "CCG^_CTC",
+        "overhang": "blunt",
+        "end": "blunt",
+        "sites_in_insert": 0,
+        "sites_in_vector": 4,
+        "suppliers": 2,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "AccI",
+        "recognition": "GTMKAC",
+        "cut": "GT^MK_AC",
+        "overhang": "MK",
+        "end": "5'",
+        "sites_in_insert": 1,
+        "sites_in_vector": 1,
+        "suppliers": 7,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AccIII",
+        "recognition": "TCCGGA",
+        "cut": "T^CCGG_A",
+        "overhang": "CCGG",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 2,
+        "suppliers": 2,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AcvI",
+        "recognition": "CACGTG",
+        "cut": "CAC^_GTG",
+        "overhang": "blunt",
+        "end": "blunt",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 2,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "AflII",
+        "recognition": "CTTAAG",
+        "cut": "C^TTAA_G",
+        "overhang": "TTAA",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 3,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AgeI",
+        "recognition": "ACCGGT",
+        "cut": "A^CCGG_T",
+        "overhang": "CCGG",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 2,
+        "suppliers": 3,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AhdI",
+        "recognition": "GACNNNNNGTC",
+        "cut": "GACNN_N^NNGTC",
+        "overhang": "N",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AjiI",
+        "recognition": "CACGTC",
+        "cut": "CAC^_GTC",
+        "overhang": "blunt",
+        "end": "blunt",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "AleI",
+        "recognition": "CACNNNNGTG",
+        "cut": "CACNN^_NNGTG",
+        "overhang": "blunt",
+        "end": "blunt",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "ApaI",
+        "recognition": "GGGCCC",
+        "cut": "G_GGCC^C",
+        "overhang": "GGCC",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 1,
+        "suppliers": 10,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "ApaLI",
+        "recognition": "GTGCAC",
+        "cut": "G^TGCA_C",
+        "overhang": "TGCA",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 3,
+        "suppliers": 3,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AscI",
+        "recognition": "GGCGCGCC",
+        "cut": "GG^CGCG_CC",
+        "overhang": "CGCG",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AsiSI",
+        "recognition": "GCGATCGC",
+        "cut": "GCG_AT^CGC",
+        "overhang": "AT",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 1,
+        "suppliers": 2,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "AvaI",
+        "recognition": "CYCGRG",
+        "cut": "C^YCGR_G",
+        "overhang": "YCGR",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 2,
+        "suppliers": 4,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "BamHI",
+        "recognition": "GGATCC",
+        "cut": "G^GATC_C",
+        "overhang": "GATC",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 0,
+        "suppliers": 14,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "BciVI",
+        "recognition": "GTATCC",
+        "cut": "GTATCCNNNNN_N^N",
+        "overhang": "N",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 4,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "BclI",
+        "recognition": "TGATCA",
+        "cut": "T^GATC_A",
+        "overhang": "GATC",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 3,
+        "suppliers": 8,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "BfmI",
+        "recognition": "CTRYAG",
+        "cut": "C^TRYA_G",
+        "overhang": "TRYA",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 5,
+        "suppliers": 1,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "no"
+      },
+      {
+        "enzyme": "BglI",
+        "recognition": "GCCNNNNNGGC",
+        "cut": "GCCN_NNN^NGGC",
+        "overhang": "NNN",
+        "end": "3'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 1,
+        "suppliers": 11,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      },
+      {
+        "enzyme": "BglII",
+        "recognition": "AGATCT",
+        "cut": "A^GATC_T",
+        "overhang": "GATC",
+        "end": "5'",
+        "sites_in_insert": 0,
+        "sites_in_vector": 3,
+        "suppliers": 13,
+        "addgene_open": "\u2014",
+        "methylation_sensitive": "yes"
+      }
+    ],
+    "vector_features": [
+      {
+        "feature": "f1 ori",
+        "class": "origin",
+        "start": 12,
+        "end": 467,
+        "length_bp": 456,
+        "strand": "+"
+      },
+      {
+        "feature": "aph(3')-Ia",
+        "class": "marker",
+        "start": 560,
+        "end": 1375,
+        "length_bp": 816,
+        "strand": "-"
+      },
+      {
+        "feature": "ori",
+        "class": "origin",
+        "start": 1497,
+        "end": 2085,
+        "length_bp": 589,
+        "strand": "+"
+      },
+      {
+        "feature": "rop",
+        "class": "other",
+        "start": 2515,
+        "end": 2706,
+        "length_bp": 192,
+        "strand": "-"
+      },
+      {
+        "feature": "lacI",
+        "class": "regulatory",
+        "start": 3515,
+        "end": 4597,
+        "length_bp": 1083,
+        "strand": "-"
+      },
+      {
+        "feature": "lacI promoter",
+        "class": "promoter",
+        "start": 4598,
+        "end": 4675,
+        "length_bp": 78,
+        "strand": "-"
+      },
+      {
+        "feature": "T7 promoter",
+        "class": "promoter",
+        "start": 4984,
+        "end": 5002,
+        "length_bp": 19,
+        "strand": "+"
+      },
+      {
+        "feature": "lac operator",
+        "class": "regulatory",
+        "start": 5003,
+        "end": 5027,
+        "length_bp": 25,
+        "strand": "+"
+      },
+      {
+        "feature": "6xHis tag",
+        "class": "tag",
+        "start": 5083,
+        "end": 5100,
+        "length_bp": 18,
+        "strand": "+"
+      },
+      {
+        "feature": "thrombin site",
+        "class": "tag",
+        "start": 5110,
+        "end": 5127,
+        "length_bp": 18,
+        "strand": "+"
+      },
+      {
+        "feature": "TDT12",
+        "class": "other",
+        "start": 5132,
+        "end": 6672,
+        "length_bp": 1541,
+        "strand": "+"
+      },
+      {
+        "feature": "6xHis tag",
+        "class": "tag",
+        "start": 6679,
+        "end": 6699,
+        "length_bp": 21,
+        "strand": "+"
+      },
+      {
+        "feature": "T7 terminator",
+        "class": "terminator",
+        "start": 6763,
+        "end": 6810,
+        "length_bp": 48,
+        "strand": "+"
+      }
+    ],
+    "construct_checks": [
+      {
+        "check": "insert identity",
+        "result": "PASS",
+        "detail": "1,181 bp placed; identical to the amplified insert"
+      },
+      {
+        "check": "insert orientation",
+        "result": "PASS",
+        "detail": "sense strand, as designed"
+      },
+      {
+        "check": "construct length",
+        "result": "PASS",
+        "detail": "6,835 - 1,544 excised + 1,181 insert = 6,472 bp"
+      },
+      {
+        "check": "open reading frame",
+        "result": "PASS",
+        "detail": "421 aa from the vector start codon at 5,071 to the first stop"
+      },
+      {
+        "check": "insert translated in frame",
+        "result": "PASS",
+        "detail": "the reading frame runs through the entire insert"
+      },
+      {
+        "check": "insert protein present in the reading frame",
+        "result": "PASS",
+        "detail": "all 393 residues of the insert appear in frame at position 21"
+      },
+      {
+        "check": "5' junction",
+        "result": "PASS",
+        "detail": "GCCGCGCGGCAGCCA|TATGGAGGAGCCGCA"
+      },
+      {
+        "check": "3' junction",
+        "result": "PASS",
+        "detail": "GGCCTGACTCAGACC|TCGAGCACCACCACC"
+      },
+      {
+        "check": "N-terminal tag in frame",
+        "result": "PASS",
+        "detail": "20 aa upstream fusion: MGSSHHHHHHSSGLVPRGSH"
+      },
+      {
+        "check": "C-terminal tag fused",
+        "result": "PASS",
+        "detail": "8 aa downstream fusion: LEHHHHHH"
+      }
+    ],
+    "verification": [
+      {
+        "method": "Colony PCR",
+        "purpose": "screen transformants for the intended insert",
+        "expected evidence": "vector forward + vector reverse: 1,481 bp; vector forward + insert reverse: 1,331 bp; insert forward + vector reverse: 1,331 bp",
+        "limitation": "does not establish the insert sequence or exclude point mutations"
+      },
+      {
+        "method": "Diagnostic restriction digest",
+        "purpose": "confirm construct architecture and fragment sizes",
+        "expected evidence": "5,291 bp, 1,181 bp",
+        "limitation": "approximate sizes on a gel do not confirm the exact nucleotide sequence"
+      },
+      {
+        "method": "Sanger sequencing",
+        "purpose": "read the insert and both junctions",
+        "expected evidence": "predicted reads cover the entire insert",
+        "limitation": "coverage depends on primer placement and read quality; both junctions must be read"
+      }
+    ],
+    "colony_pcr": [
+      {
+        "scheme": "vector forward + vector reverse",
+        "reports": "insert presence and size",
+        "recombinant_bp": 1481,
+        "empty_vector_bp": 300,
+        "limitation": "size only; does not confirm sequence or orientation"
+      },
+      {
+        "scheme": "vector forward + insert reverse",
+        "reports": "insert presence and orientation",
+        "recombinant_bp": 1331,
+        "empty_vector_bp": 0,
+        "limitation": "no product from empty vector or reversed insert"
+      },
+      {
+        "scheme": "insert forward + vector reverse",
+        "reports": "insert presence and orientation",
+        "recombinant_bp": 1331,
+        "empty_vector_bp": 0,
+        "limitation": "no product from empty vector or reversed insert"
+      }
+    ],
+    "provenance": [
+      {
+        "identifier": "NM_000546.6",
+        "source": "user-supplied file",
+        "url": "https://www.ncbi.nlm.nih.gov/nuccore/NM_000546",
+        "retrieved_at": "2026-12-13T16:44:29+00:00",
+        "checksum": "sha256:0c886e7e551d310e",
+        "length": 2512,
+        "local_path": "tests\\marker\\fixtures\\NM_000546.gb"
+      },
+      {
+        "identifier": "OL989372.1",
+        "source": "user-supplied file",
+        "url": "https://www.ncbi.nlm.nih.gov/nuccore/OL989372_pET28a_derivative",
+        "retrieved_at": "2026-12-13T16:16:46+00:00",
+        "checksum": "sha256:18b51f3c4804e975",
+        "length": 6835,
+        "local_path": "tests\\marker\\fixtures\\OL989372_pET28a_derivative.gb"
+      }
+    ]
+  },
+  "text": {
+    "gene": "The TP53 coding sequence was retrieved from NM_000546.6 (Homo sapiens). The annotated CDS spans 143..1324 on the transcript, giving 1,182 bp and 394 codons. The computed translation is identical to the protein recorded on the same entry, confirming the extracted reading frame.",
+    "insert": "The insert is the TP53 CDS with the native stop codon removed, so that translation reads through into the vector's downstream coding sequence, 1,179 bp.",
+    "primer_method": "Cloning primers must anneal at the CDS termini, so candidates were enumerated by varying the annealing length at a fixed anchor rather than by unconstrained design, which drifts inward and would amplify a truncated insert. Each candidate was then scored with Primer3's thermodynamic calculators (Primer3 nearest-neighbour; Na+ 50 mM, Mg2+ 1.5 mM, dNTP 0.6 mM, primer 250 nM). Penalties for melting-temperature deviation, GC content, hairpin and self-dimer stability, 3' end composition and base runs are listed per primer.",
+    "enzymes": "Enzymes were screened against the insert and the complete vector. Hard filters are applied before any ranking: an enzyme that cuts the insert, that does not cut the vector exactly once, whose ends are compatible with its partner's, or whose digest would remove a protected vector feature, is rejected outright and can never be recommended regardless of its score.",
+    "formula": "SCORE = 20 x s_vector_context  +  20 x s_directionality  +  20 x s_frame_and_tags  +  15 x s_overhang  +  15 x s_availability  +  10 x s_insert_margin\n\nwhere each s is normalised to 0..1:\n  s_vector_context   (weight 20)  1 if both enzymes cut the vector exactly once\n  s_directionality   (weight 20)  1 if the two ends are incompatible\n  s_frame_and_tags   (weight 20)  1 if tags and reading frame survive the digest\n  s_overhang         (weight 15)  mean of min(overhang length,4)/4; blunt scores 0.35\n  s_availability     (weight 15)  mean of min(suppliers,10)/10, +0.25 if on Addgene Open\n  s_insert_margin    (weight 10)  1 if neither enzyme cuts the insert",
+    "approach": "The insert is placed between the NdeI and XhoI sites of pET-28a(+) derivative. The 1,544 bp fragment between the two cuts is removed and replaced by the insert, giving a 6,472 bp recombinant plasmid. Because the two enzymes leave incompatible ends, the insert can ligate in only one orientation.",
+    "construction": "Proposed, not performed. The coding sequence is amplified from a suitable template with the designed primers and a high-fidelity polymerase. The amplicon and the vector are digested with the selected enzymes, the digested vector is dephosphorylated to suppress self-ligation, both fragments are purified, and the insert is ligated into the prepared backbone with T4 DNA ligase.",
+    "amplification": "Proposed, not performed. The ligation is transformed into Escherichia coli DH5-alpha for propagation, selecting on the antibiotic matching the vector's annotated resistance marker \u2014 this must be read from the vector record rather than assumed. Candidate colonies are screened before plasmid preparation, and the verified construct is then transformed into Escherichia coli BL21(DE3) for expression.",
+    "verification": "All three outputs below are computed predictions. A predicted gel or coverage map is not evidence that an experiment succeeded.",
+    "limitations": [
+      "Every result is computational. No laboratory work was performed.",
+      "Restriction-site analysis uses the Biopython/REBASE catalogue, which is not guaranteed identical to any supplier's current database.",
+      "Cleavage efficiency close to a fragment end is not modelled: no machine-readable source for it was available, so the leader-base length is a user input and not a validated recommendation.",
+      "Double-digest buffer compatibility and star activity are not modelled; confirm reaction conditions against supplier data.",
+      "Primer specificity was not checked against a genome or transcriptome; a BLAST specificity check should be run before ordering."
+    ],
+    "references": [
+      "National Center for Biotechnology Information. Nucleotide record NM_000546.6. https://www.ncbi.nlm.nih.gov/nuccore/NM_000546.6",
+      "Vector sequence record OL989372.1.",
+      "Cock PJA et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. Bioinformatics 25(11):1422\u20131423, 2009.",
+      "Untergasser A et al. Primer3 \u2014 new capabilities and interfaces. Nucleic Acids Research 40(15):e115, 2012.",
+      "Roberts RJ et al. REBASE \u2014 a database for DNA restriction and modification. Nucleic Acids Research 51:D629\u2013D630, 2023."
+    ]
+  }
+}
