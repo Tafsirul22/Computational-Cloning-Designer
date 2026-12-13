@@ -466,3 +466,96 @@ def test_primer_tm_penalty_is_not_capped_at_25():
     assert len(fwd) == 5
     assert len({p.score for p in fwd}) == 5
     assert [p.score for p in fwd] == sorted((p.score for p in fwd), reverse=True)
+
+
+def test_primer_map_legend_does_not_overlap_footer(tmp_path, monkeypatch):
+    """Legend and provenance footer must not overlap at 3, 5, or 8 candidates."""
+    from ccd import figures as F
+    captured = {}
+
+    def spy_save(fig, outdir, stem, formats=("png", "svg")):
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        captured["leg"] = fig.legends[0].get_window_extent(renderer)
+        captured["prov"] = fig.texts[-1].get_window_extent(renderer)
+        return F.save.__wrapped__(fig, outdir, stem, formats) if hasattr(
+            F.save, "__wrapped__") else []
+
+    import matplotlib.pyplot as plt
+    orig_save = F.save
+
+    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        captured["leg"] = fig.legends[0].get_window_extent(renderer)
+        captured["prov"] = fig.texts[-1].get_window_extent(renderer)
+        plt.close(fig)
+        return [outdir / f"{stem}.png"]
+
+    monkeypatch.setattr(F, "save", wrap_save)
+    for n in (3, 5, 8):
+        rows = [{"name": f"F{i+1}", "anneal_len": 18 + i, "tail_len": 10,
+                 "tm": 60.0 + i * 0.5} for i in range(n)]
+        F.primer_map(tmp_path, f"pm_{n}", core_len=1200,
+                     forwards=rows, reverses=rows,
+                     number="Figure 2", title="Primer placement",
+                     subtitle="Primer3", note="Computed by CCD from NM_024334")
+        assert captured["leg"].y0 > captured["prov"].y1, (
+            f"n={n}: legend y0={captured['leg'].y0:.1f} <= "
+            f"footer y1={captured['prov'].y1:.1f}")
+
+
+def test_enzyme_score_chart_shortens_reasons_on_word_boundary(tmp_path, monkeypatch):
+    """Long rejection reasons must break on a word boundary and end with '…'."""
+    from ccd import figures as F
+    import matplotlib.pyplot as plt
+
+    texts = []
+
+    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
+        for t in fig.axes[0].texts:
+            texts.append(t.get_text())
+        plt.close(fig)
+        return [outdir / f"{stem}.png"]
+
+    monkeypatch.setattr(F, "save", wrap_save)
+    long_reason = ("HpaI site at 3,741 lies outside the declared insertion "
+                   "window 4,675-6,763")
+    F.enzyme_score_chart(
+        tmp_path, "es",
+        rows=[{"pair": "HpaI + MluI", "score": 95.1, "passed": False,
+               "reason": long_reason}],
+        number="Figure 3", title="Ranked enzyme pairs")
+    rej = [t for t in texts if t.startswith("rejected — ")]
+    assert len(rej) == 1
+    assert rej[0].endswith("…")
+    body = rej[0].removeprefix("rejected — ").removesuffix("…")
+    assert long_reason.startswith(body + " "), f"mid-word cut: {rej[0]!r}"
+
+
+def test_enzyme_score_chart_includes_low_ranked_requested_pair(tmp_path, monkeypatch):
+    """In bte401, XbaI + XhoI ranks #41 and must still appear on
+    fig_enzyme_scores.png with its true rank and requested marker."""
+    from ccd import figures as F
+    import matplotlib.pyplot as plt
+
+    captured = {}
+
+    def wrap_save(fig, outdir, stem, formats=("png", "svg")):
+        if stem == "fig_enzyme_scores":
+            ax = fig.axes[0]
+            captured["labels"] = [t.get_text() for t in ax.get_yticklabels()]
+            captured["texts"] = [t.get_text() for t in ax.texts]
+        plt.close(fig)
+        return [outdir / f"{stem}.png"]
+
+    monkeypatch.setattr(F, "save", wrap_save)
+    req = CloningRequest(
+        project_name="pytest_chart_req", gene_symbol="TMEM43",
+        accession=str(Path(MRNA).resolve()),
+        vector_file=str(Path(VECTOR).resolve()),
+        forward_enzyme="XbaI", reverse_enzyme="XhoI",
+        keep_native_stop=True, outdir=str(tmp_path))
+    run(req, progress=lambda *a, **k: None)
+    assert any("#41 XbaI + XhoI (requested)" in lbl for lbl in captured["labels"])
+    assert any("outside top 12" in t for t in captured["texts"])

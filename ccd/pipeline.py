@@ -374,12 +374,29 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         f"templated and do not anneal in the first cycle.")
 
     if pairs:
+        chart_rows = [{
+            "rank": i + 1,
+            "pair": p.pair,
+            "score": p.score,
+            "passed": p.passed,
+            "reason": (p.reasons[0] if p.reasons else ""),
+            "requested": bool(requested_pair and p.pair == requested_pair),
+            "out_of_sequence": False,
+        } for i, p in enumerate(pairs[:12])]
+        if chosen is not None and all(p is not chosen for p in pairs[:12]):
+            chart_rows.append({
+                "rank": pairs.index(chosen) + 1,
+                "pair": chosen.pair,
+                "score": chosen.score,
+                "passed": chosen.passed,
+                "reason": (chosen.reasons[0] if chosen.reasons else ""),
+                "requested": True,
+                "out_of_sequence": True,
+            })
         n = nextfig()
         figs["enzyme_scores"] = figures.enzyme_score_chart(
             fdir, "fig_enzyme_scores",
-            rows=[{"pair": p.pair, "score": p.score, "passed": p.passed,
-                   "reason": (p.reasons[0][:46] if p.reasons else "")}
-                  for p in pairs[:12]],
+            rows=chart_rows,
             number=n, title="Ranked enzyme pairs",
             subtitle="Hard filters applied before ranking; "
                      "a rejected pair is never recommended",

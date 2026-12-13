@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Four defects identified during the initial round of testing were fixed in the codebase: truncated ORFs no longer pass the `open reading frame` check, rejected user-requested enzyme pairs no longer distort `rank 1`, `--outdir` now propagates into the interactive prompt default, and the 25-point cap on the primer Tm penalty was removed. Four regression tests were added to `tests/integration/test_pipeline.py`, and the full suite is green (`201 passed in 29.70s`). All three example runs (`bte401-corrected`, `bte401`, and `TP53_pET28a`) were regenerated and verified against expected outcomes, with full figures and tables published in [`examples/README.md`](examples/README.md).
+Four defects identified during the initial round of testing were fixed in round 2, and three figure defects identified during the round-2 figure review were fixed in round 3 (including Fix 7, a defect introduced by Fix 2 when moving `XbaI + XhoI` to rank 41 pushed it off the top-12 enzyme chart—caught only by inspecting the rendered image). Seven regression tests were added to `tests/integration/test_pipeline.py`, and the full suite is green (`204 passed in 31.53s`). All three example runs (`bte401-corrected`, `bte401`, and `TP53_pET28a`) were regenerated and verified against expected outcomes, with full figures and tables published in [`examples/README.md`](examples/README.md).
 
 ## 2. Environment
 
@@ -14,7 +14,7 @@ Four defects identified during the initial round of testing were fixed in the co
 ## 3. Test suite
 
 - **Command:** `.\.venv\Scripts\python.exe -m pytest tests -q`
-- **Result:** `201 passed in 29.70s` (197 existing tests + 4 new regression tests in `tests/integration/test_pipeline.py`)
+- **Result:** `204 passed in 31.53s` (197 existing tests + 4 round-2 regression tests + 3 round-3 regression tests in `tests/integration/test_pipeline.py`)
 
 ## 4. The four fixes
 
@@ -61,6 +61,38 @@ Four defects identified during the initial round of testing were fixed in the co
   - Construct lengths were unchanged (`6,493 bp`, `6,401 bp`, `6,472 bp`), confirming insert length comes from the CDS, not the primers.
 - **Regression test:** `test_primer_tm_penalty_is_not_capped_at_25` in `tests/integration/test_pipeline.py`.
 
+## 4b. Round 3 — Fixes 5–7
+
+### 4.5 Fix 5 — Primer-map legend collides with the provenance footer
+
+- **Original finding:** In `fig_primer_map.png` across all three runs, the bottom-left legend item (`forward annealing`) overlapped the footer (`Computed by Computational Cloning Designer 0.2.0 from ...`).
+- **Cause:** `ccd/figures.py`, `primer_map()` (line 493): `fig.legend(..., bbox_to_anchor=(0.5, 0.035))` used figure-fraction coordinates while `ccd/style.py`, `provenance()` (line 186) placed the footer at `0.18 / fig.get_figheight()` inches from the bottom. At 5 candidates (`fig_h = 5.2 in`), `0.035 * 5.2 = 0.182 in`, landing directly on the footer.
+- **Change:** Anchored the legend in inches (`0.46 / fig_h`) and reserved a `1.12 in` bottom strip for the axes (`bot = 1.12 / fig_h`). Also audited `circular_plasmid_map()` and `cassette_map()` at multiple sizes: `cassette_map()` had `229.6 px` clearance, while `circular_plasmid_map()` (`ax` bottom `0.05`, `y=-0.035`) had a `-6.8 px` vertical overlap (`leg.y0 = 23.0 < prov.y1 = 29.8`) and was adjusted to `ax` bottom `0.08`, `y=-0.02`.
+- **Observed before/after:**
+  - **Before:** Legend overlapped `and OL989372.1` in `fig_primer_map.png`.
+  - **After:** Legend sits cleanly above the footer at 3, 5, and 8 candidates (`leg.y0 > prov.y1` verified via renderer bounding boxes).
+- **Regression test:** `test_primer_map_legend_does_not_overlap_footer` in `tests/integration/test_pipeline.py`.
+
+### 4.6 Fix 6 — Rejection reasons sliced mid-word on `fig_enzyme_scores.png`
+
+- **Original finding:** Grey bars in `fig_enzyme_scores.png` displayed mid-word truncated reasons without an ellipsis (e.g., `rejected — HpaI site at 3,741 lies outside the declared i`).
+- **Cause:** `ccd/pipeline.py` (line 372): `p.reasons[0][:46]` sliced the string blindly before passing it to the figure.
+- **Change:** Removed `[:46]` from `ccd/pipeline.py` and added `_shorten_reason(reason, max_len)` in `ccd/figures.py` inside `enzyme_score_chart()`, breaking on whitespace (stripping trailing punctuation) and appending `…`. Kept a shortened human-readable reason on the bar (rather than a cryptic code) since the full sentence is in `enzyme_pairs_ranked.csv`.
+- **Observed before/after:**
+  - **Before:** `rejected — HpaI site at 3,741 lies outside the declared i`
+  - **After:** `rejected — HpaI site at 3,741 lies outside the declared…` (no mid-word cuts in any run).
+- **Regression test:** `test_enzyme_score_chart_shortens_reasons_on_word_boundary` in `tests/integration/test_pipeline.py`.
+
+### 4.7 Fix 7 — Enzyme score chart omits low-ranked requested pair (`bte401`)
+
+- **Original finding:** After Fix 2 moved `XbaI + XhoI` to its true sorted rank (`41`), `bte401`'s `fig_enzyme_scores.png` omitted `XbaI + XhoI` entirely because the chart only plotted `pairs[:12]`.
+- **Cause:** `ccd/pipeline.py` (line 373) and `ccd/figures.py` (`enzyme_score_chart()`, line 638) sliced `pairs[:12]` / `rows[:12]`.
+- **Change:** In `ccd/pipeline.py`, appended `chosen` with `out_of_sequence=True`, `rank=pairs.index(chosen) + 1`, and `requested=True` when not in `pairs[:12]`. In `ccd/figures.py`, `enzyme_score_chart()` separates any `out_of_sequence` row below a dashed divider annotated `"outside top 12 (shown at true rank)"` and labels it `#41 XbaI + XhoI (requested)` in rejected grey styling.
+- **Observed before/after:**
+  - **Before (`bte401`):** `XbaI + XhoI` absent from `fig_enzyme_scores.png`.
+  - **After (`bte401`):** `#41 XbaI + XhoI (requested)` (`79.2`, grey bar) appears below the top 12 with a dashed separator; `bte401-corrected` and `TP53_pET28a` remain top-12 only.
+- **Regression test:** `test_enzyme_score_chart_includes_low_ranked_requested_pair` in `tests/integration/test_pipeline.py`.
+
 ## 5. The three runs
 
 | Run | Enzyme pair | Verdict | Rejection reason (verbatim) | Construct length | Failed construct checks | Unresolved |
@@ -79,11 +111,13 @@ See [`examples/README.md`](examples/README.md) for the complete figure gallery a
 
 ## 7. Figure review
 
-Opened `fig_primer_map.png` and `fig_enzyme_scores.png` for all three regenerated runs:
+Opened all 8 regenerated figures per run (24 PNGs total):
 
-1. **Legend/footer overlap in `fig_primer_map.png` (all 3 runs):** At the bottom-left, the legend item `forward annealing` overlaps the source note (`Computed by Computational Cloning Designer 0.2.0 from ...`).
-2. **Hard mid-word truncation in `fig_enzyme_scores.png` (all 3 runs):** Rejection reasons inside grey bars are sliced at 46 characters without an ellipsis (e.g., `rejected — HpaI site at 3,741 lies outside the declared i`, `rejected — XhoI lies downstream of NdeI in the vector (6,`), leaving unused bar width to the right.
-3. **Requested pair omitted from `fig_enzyme_scores.png` in `bte401`:** Because `fig_enzyme_scores.png` plots only `pairs[:12]` and Fix 2 moved `XbaI + XhoI` to its true sorted rank (`41`), `XbaI + XhoI` is no longer visible in `bte401`'s enzyme score chart.
+- **`fig_primer_map.png` (all 3 runs):** Legend and footer are cleanly separated. However, at the top-left, the subplot title `"5' terminus (start of the coding sequence)"` slightly touches the descenders of the figure subtitle `"Primer3 nearest-neighbour; ..."`.
+- **`fig_enzyme_scores.png` (all 3 runs):** Rejection reasons break cleanly on word boundaries with `…`; in `bte401`, `#41 XbaI + XhoI (requested)` appears below a dashed separator with `"outside top 12 (shown at true rank)"`.
+- **`fig_vector_before.png` & `fig_recombinant.png` (all 3 runs):** Clean; legend sits above the footer with no overlap.
+- **`fig_insert_restriction_map.png`, `fig_cassette.png`, `fig_sanger_coverage.png` (all 3 runs):** Clean; no label collisions or clipping.
+- **`fig_digest_gel.png` (all 3 runs):** The subtitle `"1 % agarose, 1 kb ladder · in-silico prediction"` collides directly with the `"1 kb ladder"` lane header (`in-silico predikbtiadder`).
 
 ## 8. Limitations
 
@@ -94,6 +128,6 @@ Opened `fig_primer_map.png` and `fig_enzyme_scores.png` for all three regenerate
 
 ## 9. Remaining weaknesses
 
-1. **`fig_primer_map.png` legend/footer collision:** The legend and footer share the same bottom vertical band in all three runs.
-2. **`fig_enzyme_scores.png` truncation & omission of low-ranked requested pairs:** Cutting `p.reasons[0][:46]` mid-word looks broken, and plotting only `pairs[:12]` hides a user-requested pair (`XbaI + XhoI`, rank 41) from the chart in `bte401`.
+1. **`fig_digest_gel.png` subtitle/lane-header collision (all 3 runs):** `"1 % agarose, 1 kb ladder · in-silico prediction"` overlaps `"1 kb ladder"` at the top-left of the gel.
+2. **`fig_primer_map.png` tight top-left title spacing (all 3 runs):** `"5' terminus (start of the coding sequence)"` slightly touches the descenders of `"Primer3 nearest-neighbour; ..."`.
 3. **Interactive prompt `Output directory` with `--outdir`:** While `--outdir` now seeds the prompt default, if the user types a *different* path at `Output directory [examples]:`, `run_designer.py` honours it (which is consistent), but `--outdir` is documented as `"override the output root"`—the help text could be clearer about whether it sets the default or forces the root.

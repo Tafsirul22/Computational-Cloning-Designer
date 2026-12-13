@@ -133,7 +133,7 @@ def circular_plasmid_map(outdir: Path, stem: str, *, name: str, length: int,
     elbow leader lines to a collision-free label column on each side."""
     features = dedupe_features(features)
     fig = plt.figure(figsize=(10.2, 7.6))
-    ax = fig.add_axes([0.0, 0.05, 1.0, 0.84])
+    ax = fig.add_axes([0.0, 0.08, 1.0, 0.81])
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_xlim(-2.08, 2.08)
@@ -248,7 +248,7 @@ def circular_plasmid_map(outdir: Path, stem: str, *, name: str, length: int,
     ax.text(0, -0.065, f"{length:,} bp", ha="center", va="center",
             fontsize=T_LABEL + 1, color=TEXT_SECONDARY, zorder=6)
 
-    legend_for(ax, classes, ncol=6, y=-0.035)
+    legend_for(ax, classes, ncol=6, y=-0.02)
     title_block(fig, number, title, subtitle)
     if note:
         provenance(fig, note)
@@ -415,10 +415,15 @@ def primer_map(outdir: Path, stem: str, *, core_len: int,
     are actually distinguishable.
     """
     n = max(len(forwards), len(reverses))
-    fig = plt.figure(figsize=(13.0, 2.9 + 0.46 * n))
+    fig_h = max(4.2, 2.6 + 0.46 * n)
+    fig = plt.figure(figsize=(13.0, fig_h))
     gap = 0.065
-    axL = fig.add_axes([0.055, 0.20, 0.42, 0.56])
-    axR = fig.add_axes([0.055 + 0.42 + gap, 0.20, 0.42, 0.56])
+    # Reserve bottom 1.12 in (footer at 0.18 in, legend at 0.46 in, x-axis
+    # labels above 0.72 in) and top 1.08 in for title_block + subplot titles.
+    bot = 1.12 / fig_h
+    ax_h = max(0.35, 1.0 - bot - 1.08 / fig_h)
+    axL = fig.add_axes([0.055, bot, 0.42, ax_h])
+    axR = fig.add_axes([0.055 + 0.42 + gap, bot, 0.42, ax_h])
 
     span = 46
     max_tail = max([p["tail_len"] for p in forwards + reverses] or [0])
@@ -490,7 +495,7 @@ def primer_map(outdir: Path, stem: str, *, core_len: int,
                                                 "(not templated)")]
     leg = fig.legend(handles=handles, loc="lower center", ncol=3,
                      frameon=False, fontsize=T_SMALL,
-                     bbox_to_anchor=(0.5, 0.035))
+                     bbox_to_anchor=(0.5, 0.46 / fig_h))
     for t in leg.get_texts():
         t.set_color(TEXT_SECONDARY)
 
@@ -631,15 +636,44 @@ def sanger_coverage(outdir: Path, stem: str, *, construct_len: int,
 # Figure: enzyme-pair score chart
 # ==========================================================================
 
+def _shorten_reason(reason: str, max_len: int) -> str:
+    """Truncate a rejection reason on a word boundary with an ellipsis."""
+    s = (reason or "").strip()
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+    if not cut:
+        cut = s[:max_len]
+    return cut + "…"
+
+
 def enzyme_score_chart(outdir: Path, stem: str, *, rows: list[dict],
                        number: str, title: str, subtitle: str = "",
                        note: str = "") -> list[Path]:
-    """rows: dicts with pair, score, passed(bool), reason."""
-    rows = rows[:12]
-    fig = plt.figure(figsize=(9.8, 2.0 + 0.44 * len(rows)))
-    ax = fig.add_axes([0.24, 0.16, 0.56, 0.70])
+    """rows: dicts with pair, score, passed(bool), reason (optional: rank,
+    requested, out_of_sequence)."""
+    in_seq = [r for r in rows if not r.get("out_of_sequence")][:12]
+    extra = [r for r in rows if r.get("out_of_sequence")]
+    rows = in_seq + extra
 
-    ys = np.arange(len(rows))[::-1]
+    fig_h = 2.0 + 0.44 * len(rows) + (0.45 if extra else 0.0)
+    fig = plt.figure(figsize=(9.8, fig_h))
+    bot = max(0.16, 0.95 / fig_h)
+    ax_h = max(0.45, 1.0 - bot - 0.95 / fig_h)
+    ax = fig.add_axes([0.27 if extra else 0.24, bot, 0.56, ax_h])
+
+    # Assign y positions top-down, leaving an extra gap before any
+    # out-of-sequence requested pair so it is visibly separated from top 12.
+    ys: list[float] = []
+    cur_y = float(len(rows) - 1 + (0.7 if extra else 0.0))
+    sep_y: float | None = None
+    for idx, r in enumerate(rows):
+        if r.get("out_of_sequence") and idx > 0 and sep_y is None:
+            cur_y -= 0.7
+            sep_y = cur_y + 0.85
+        ys.append(cur_y)
+        cur_y -= 1.0
+
     for y, r in zip(ys, rows):
         colour = (FEATURE_COLORS["promoter"] if r["passed"]
                   else "#d8d8d8")
@@ -649,12 +683,28 @@ def enzyme_score_chart(outdir: Path, stem: str, *, rows: list[dict],
                 ha="left", fontsize=T_SMALL, color=TEXT_SECONDARY,
                 fontfamily=MONO)
         if not r["passed"]:
-            ax.text(1.5, y, "rejected — " + r["reason"], va="center",
+            max_chars = max(20, int(r["score"] * 0.65) - 11)
+            short_reason = _shorten_reason(r.get("reason", ""), max_chars)
+            ax.text(1.5, y, "rejected — " + short_reason, va="center",
                     ha="left", fontsize=T_SMALL - 0.5, color=STATUS["critical"])
 
+    if sep_y is not None:
+        ax.axhline(sep_y, color=RULE, lw=1.0, ls=(0, (3, 3)))
+        ax.text(1.5, sep_y + 0.08, "outside top 12 (shown at true rank)",
+                va="bottom", ha="left", fontsize=T_SMALL - 1.5,
+                color=TEXT_TERTIARY, style="italic")
+
+    ylabels = []
+    for r in rows:
+        lbl = r["pair"]
+        if r.get("out_of_sequence") and r.get("rank"):
+            lbl = f"#{r['rank']} {lbl}"
+        if r.get("requested"):
+            lbl = f"{lbl} (requested)"
+        ylabels.append(lbl)
+
     ax.set_yticks(ys)
-    ax.set_yticklabels([r["pair"] for r in rows], fontsize=T_LABEL,
-                       color=TEXT_PRIMARY)
+    ax.set_yticklabels(ylabels, fontsize=T_LABEL, color=TEXT_PRIMARY)
     ax.set_xlim(0, 108)
     ax.set_xlabel("weighted suitability score (0–100)", fontsize=T_SMALL,
                   color=TEXT_SECONDARY)
