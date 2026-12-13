@@ -1,0 +1,4 @@
+# Pinned for reproducibility. The marker harness in tests/marker/ is stdlib-only
+# and runs before any of this is installed; everything else needs Biopython.
+biopython==1.86
+pytest==9.1.1
