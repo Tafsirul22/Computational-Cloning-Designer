@@ -78,7 +78,7 @@ def _score(m: dict, seq: str) -> tuple[float, list[str]]:
     score = 100.0
 
     dtm = abs(m["tm"] - TM_TARGET)
-    score -= min(dtm * 4.0, 25)
+    score -= dtm * 4.0
     if dtm > 3:
         warn.append(f"Tm {m['tm']:.1f} C is {dtm:.1f} C from the {TM_TARGET:.0f} C target")
 

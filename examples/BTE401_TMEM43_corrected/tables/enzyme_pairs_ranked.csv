@@ -1,21 +1,21 @@
-rank,pair,score,verdict,excised_bp,features_removed,reason
-1,NdeI + XhoI,94.8,accepted,1545,none,passes every hard filter
-2,SphI + SgrAI,93.2,accepted,149,none,passes every hard filter
-3,NdeI + PspXI,89.5,accepted,1545,none,passes every hard filter
-4,HpaI + MluI,95.1,REJECTED,503,none,"HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
-5,MluI + HpaI,95.1,REJECTED,503,none,"MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
-6,XhoI + NdeI,94.8,REJECTED,1545,none,"XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
-7,NcoI + XhoI,94.2,REJECTED,1605,none,NcoI cuts the insert at 516
-8,XhoI + NcoI,94.2,REJECTED,1605,none,"NcoI cuts the insert at 516; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
-9,SgrAI + SphI,93.2,REJECTED,149,none,"SgrAI lies downstream of SphI in the vector (4,924 > 4,776); this ordering would invert the insert relative to the promoter"
-10,BssHII + HpaI,92.1,REJECTED,92,none,"BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
-11,HpaI + BssHII,92.1,REJECTED,92,none,"HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
-12,NruI + PvuI,90.6,REJECTED,342,none,"NruI site at 1,287 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
-13,PvuI + NruI,90.6,REJECTED,342,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; NruI site at 1,287 lies outside the declared insertion window 4,675-6,763"
-14,PvuI + SmaI,90.6,REJECTED,125,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763"
-15,SmaI + PvuI,90.6,REJECTED,125,none,"SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
-16,NcoI + NdeI,90.5,REJECTED,61,none,NcoI cuts the insert at 516
-17,NdeI + NcoI,90.5,REJECTED,61,none,"NcoI cuts the insert at 516; NdeI lies downstream of NcoI in the vector (5,130 > 5,070); this ordering would invert the insert relative to the promoter"
-18,PvuI + XmaI,90.2,REJECTED,123,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763"
-19,XmaI + PvuI,90.2,REJECTED,123,none,"XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
-20,ApaI + MluI,90.0,REJECTED,204,none,"ApaI cuts the insert at 770, 1129; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+rank,pair,score,verdict,requested,excised_bp,features_removed,reason
+1,NdeI + XhoI,94.8,accepted,no,1545,none,passes every hard filter
+2,SphI + SgrAI,93.2,accepted,no,149,none,passes every hard filter
+3,NdeI + PspXI,89.5,accepted,no,1545,none,passes every hard filter
+4,HpaI + MluI,95.1,REJECTED,no,503,none,"HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+5,MluI + HpaI,95.1,REJECTED,no,503,none,"MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
+6,XhoI + NdeI,94.8,REJECTED,no,1545,none,"XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
+7,NcoI + XhoI,94.2,REJECTED,no,1605,none,NcoI cuts the insert at 516
+8,XhoI + NcoI,94.2,REJECTED,no,1605,none,"NcoI cuts the insert at 516; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
+9,SgrAI + SphI,93.2,REJECTED,no,149,none,"SgrAI lies downstream of SphI in the vector (4,924 > 4,776); this ordering would invert the insert relative to the promoter"
+10,BssHII + HpaI,92.1,REJECTED,no,92,none,"BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
+11,HpaI + BssHII,92.1,REJECTED,no,92,none,"HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
+12,NruI + PvuI,90.6,REJECTED,no,342,none,"NruI site at 1,287 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
+13,PvuI + NruI,90.6,REJECTED,no,342,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; NruI site at 1,287 lies outside the declared insertion window 4,675-6,763"
+14,PvuI + SmaI,90.6,REJECTED,no,125,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763"
+15,SmaI + PvuI,90.6,REJECTED,no,125,none,"SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
+16,NcoI + NdeI,90.5,REJECTED,no,61,none,NcoI cuts the insert at 516
+17,NdeI + NcoI,90.5,REJECTED,no,61,none,"NcoI cuts the insert at 516; NdeI lies downstream of NcoI in the vector (5,130 > 5,070); this ordering would invert the insert relative to the promoter"
+18,PvuI + XmaI,90.2,REJECTED,no,123,none,"PvuI site at 946 lies outside the declared insertion window 4,675-6,763; XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763"
+19,XmaI + PvuI,90.2,REJECTED,no,123,none,"XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
+20,ApaI + MluI,90.0,REJECTED,no,204,none,"ApaI cuts the insert at 770, 1129; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"

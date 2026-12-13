@@ -387,3 +387,82 @@ def test_blank_cds_span_means_use_the_annotation(monkeypatch):
     from ccd import inputs
     monkeypatch.setattr("builtins.input", lambda *_: "")
     assert inputs._ask_span("span") is None
+
+
+def test_truncated_orf_fails_open_reading_frame_check(tmp_path):
+    """A 5 aa ORF in a construct with a 1,209 bp insert must FAIL the open
+    reading frame check rather than passing just because a stop exists."""
+    import csv
+    req = CloningRequest(
+        project_name="pytest_trunc_orf", gene_symbol="TMEM43",
+        accession=str(Path(MRNA).resolve()),
+        vector_file=str(Path(VECTOR).resolve()),
+        forward_enzyme="XbaI", reverse_enzyme="XhoI",
+        keep_native_stop=True, outdir=str(tmp_path))
+    res = run(req, progress=lambda *a, **k: None)
+    assert "open reading frame" in res["failed_checks"]
+    rows = list(csv.DictReader(
+        (Path(res["outdir"]) / "tables" / "construct_validation.csv").open(
+            encoding="utf-8")))
+    orf_row = next(r for r in rows if r["check"] == "open reading frame")
+    assert orf_row["result"] == "FAIL"
+    assert "truncated" in orf_row["detail"]
+
+
+def test_rejected_requested_pair_keeps_sorted_rank_and_is_marked(tmp_path):
+    """A rejected user-requested pair must not be forced to rank 1 ahead of
+    accepted pairs; it keeps its sorted rank and is marked requested=yes."""
+    import csv
+    req = CloningRequest(
+        project_name="pytest_rank_order", gene_symbol="TMEM43",
+        accession=str(Path(MRNA).resolve()),
+        vector_file=str(Path(VECTOR).resolve()),
+        forward_enzyme="XbaI", reverse_enzyme="XhoI",
+        keep_native_stop=True, outdir=str(tmp_path))
+    res = run(req, progress=lambda *a, **k: None)
+    assert res["chosen_pair"] == "XbaI + XhoI"
+    assert not res["chosen_passed"]
+    rows = list(csv.DictReader(
+        (Path(res["outdir"]) / "tables" / "enzyme_pairs_ranked.csv").open(
+            encoding="utf-8")))
+    req_row = next(r for r in rows if r["pair"] == "XbaI + XhoI")
+    assert int(req_row["rank"]) > 1
+    assert req_row["requested"] == "yes"
+    assert req_row["verdict"] == "REJECTED"
+    accepted_ranks = [int(r["rank"]) for r in rows if r["verdict"] == "accepted"]
+    rejected_ranks = [int(r["rank"]) for r in rows if r["verdict"] == "REJECTED"]
+    assert accepted_ranks and rejected_ranks
+    assert max(accepted_ranks) < min(rejected_ranks)
+
+
+def test_interactive_prompt_uses_cli_outdir_as_default(tmp_path, monkeypatch):
+    """Passing --outdir on the CLI must set the default shown at the Output
+    directory prompt, and pressing Enter must write into that directory."""
+    import run_designer
+    prompts: list[str] = []
+
+    def fake_input(prompt=""):
+        prompts.append(prompt)
+        if "NCBI nucleotide accession" in prompt:
+            return str(Path(MRNA).resolve())
+        if "Vector GenBank file" in prompt:
+            return str(Path(VECTOR).resolve())
+        return ""
+
+    monkeypatch.setattr("builtins.input", fake_input)
+    rc = run_designer.main(["--outdir", str(tmp_path), "--quiet"])
+    assert rc == 0
+    assert any(f"Output directory [{tmp_path}]" in p for p in prompts)
+    assert (tmp_path / "BTE401_TMEM43_cloning").is_dir()
+
+
+def test_primer_tm_penalty_is_not_capped_at_25():
+    """GC-rich templates (TP53) push forward primers >6.25 C above 60 C;
+    removing the 25-point cap must keep all five scores distinct."""
+    g = SeqIO.read("tests/marker/fixtures/NM_000546.gb", "genbank")
+    tp53_cds = str(next(f for f in g.features
+                        if f.type == "CDS").extract(g.seq)).upper()
+    fwd = primers.design_candidates(tp53_cds, direction="forward", n=5)
+    assert len(fwd) == 5
+    assert len({p.score for p in fwd}) == 5
+    assert [p.score for p in fwd] == sorted((p.score for p in fwd), reverse=True)

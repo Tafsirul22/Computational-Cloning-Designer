@@ -62,13 +62,16 @@ def main(argv=None) -> int:
 
     if args.config:
         req = CloningRequest.from_json(args.config)
+        if args.outdir:
+            req.outdir = args.outdir
     elif args.preset:
         req = PRESETS[args.preset]
+        if args.outdir:
+            req.outdir = args.outdir
     else:
-        req = prompt_for_request()
-
-    if args.outdir:
-        req.outdir = args.outdir
+        defaults = (CloningRequest(outdir=args.outdir)
+                    if args.outdir else CloningRequest())
+        req = prompt_for_request(defaults)
 
     if not req.vector_file:
         print("\n  Note: no vector file given. Insert-side analysis will run,"

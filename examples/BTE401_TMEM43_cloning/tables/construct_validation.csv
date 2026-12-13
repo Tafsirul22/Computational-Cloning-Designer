@@ -2,7 +2,7 @@ check,result,detail
 insert identity,PASS,"1,209 bp placed; identical to the amplified insert"
 insert orientation,PASS,"sense strand, as designed"
 construct length,PASS,"6,835 - 1,643 excised + 1,209 insert = 6,401 bp"
-open reading frame,PASS,"5 aa from the vector start codon at 5,071 to the first stop"
+open reading frame,FAIL,"truncated at 5 aa (stop at 5,086, 1,153 bp short of insert end at 6,239)"
 insert translated in frame,FAIL,the reading frame terminates before the end of the insert
 insert protein present in the reading frame,FAIL,the insert's protein sequence is not translated in frame
 5' junction,PASS,GATAACAATTCCCCT|CTAGAATGGCCGCGA

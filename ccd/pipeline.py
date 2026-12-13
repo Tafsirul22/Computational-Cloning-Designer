@@ -204,8 +204,10 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             require_directional=req.directional,
             tag_frame_ok=req.want_n_terminal_tag)
 
+    requested_pair = (f"{req.forward_enzyme} + {req.reverse_enzyme}"
+                      if req.forward_enzyme and req.reverse_enzyme else "")
     chosen = None
-    if req.forward_enzyme and req.reverse_enzyme:
+    if requested_pair:
         chosen = next((p for p in pairs
                        if p.upstream == req.forward_enzyme
                        and p.downstream == req.reverse_enzyme), None)
@@ -218,7 +220,8 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                     window=window, require_directional=req.directional,
                     require_availability=req.restrict_to_addgene_open,
                     tag_frame_ok=req.want_n_terminal_tag)
-                pairs.insert(0, chosen)
+                pairs.append(chosen)
+                pairs.sort(key=lambda r: (r.passed, r.score), reverse=True)
     if chosen is None:
         chosen = next((p for p in pairs if p.passed), None)
 
@@ -227,13 +230,19 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             f"the selected pair {chosen.pair} fails a mandatory check: "
             + "; ".join(chosen.reasons))
 
+    displayed = list(enumerate(pairs[:20], 1))
+    if chosen is not None and all(p is not chosen for _, p in displayed):
+        chosen_rank = pairs.index(chosen) + 1
+        displayed.append((chosen_rank, chosen))
+
     enzyme_pair_rows = [{
-        "rank": i + 1, "pair": p.pair, "score": p.score,
+        "rank": rank, "pair": p.pair, "score": p.score,
         "verdict": "accepted" if p.passed else "REJECTED",
+        "requested": "yes" if requested_pair and p.pair == requested_pair else "no",
         "excised_bp": (p.excised[1] - p.excised[0] + 1) if p.excised else "",
         "features_removed": ", ".join(p.damaged_features) or "none",
         "reason": "; ".join(p.reasons) or "passes every hard filter",
-    } for i, p in enumerate(pairs[:20])]
+    } for rank, p in displayed]
 
     enzyme_fact_rows = [{
         "enzyme": f.name, "recognition": f.site, "cut": f.elucidation,
@@ -608,6 +617,10 @@ def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
         "protected vector feature, is rejected outright and can never be "
         "recommended regardless of its score."
     )
+    if req.forward_enzyme and req.reverse_enzyme and chosen:
+        verdict_word = "accepted" if chosen.passed else "rejected"
+        enz += (f" The requested pair {chosen.pair} (score {chosen.score:.1f}) "
+                f"was {verdict_word}.")
     if chosen and chosen.damaged_features:
         enz += (" The selected pair removes " +
                 ", ".join(chosen.damaged_features) +

@@ -24,7 +24,7 @@
     "outdir": "examples",
     "author": "",
     "course": "BTE401",
-    "created_at": "2026-12-13T17:34:25+00:00"
+    "created_at": "2026-12-13T17:43:53+00:00"
   },
   "blocking": [],
   "captions": {
@@ -232,18 +232,18 @@
       {
         "name": "R5",
         "direction": "reverse",
-        "anneal": "CTCCAACTTTTTGGCTGGCACCCGTGTC",
+        "anneal": "CTCCAACTTTTTGGCTGGCACC",
         "tail": "TTTTCTCGAG",
-        "tm": 71.74443014462128,
-        "gc": 57.14285714285714,
+        "tm": 64.8384811449123,
+        "gc": 54.54545454545454,
         "hairpin_tm": 50.61693716991181,
         "homodimer_tm": 7.4215930868387545,
-        "end_stability": -2.111458602457278,
-        "score": 53.0,
-        "warnings": "Tm 71.7 C is 11.7 C from the 60 C target; hairpin Tm 50.6 C; run of 4 identical bases",
-        "full_sequence": "TTTTCTCGAGCTCCAACTTTTTGGCTGGCACCCGTGTC",
-        "total_length": 38,
-        "anneal_length": 28
+        "end_stability": -1.9611126446110139,
+        "score": 52.6,
+        "warnings": "Tm 64.8 C is 4.8 C from the 60 C target; hairpin Tm 50.6 C; GC-rich 3' end (>=4 G/C in the last 5 nt); run of 4 identical bases",
+        "full_sequence": "TTTTCTCGAGCTCCAACTTTTTGGCTGGCACC",
+        "total_length": 32,
+        "anneal_length": 22
       }
     ],
     "final_primers": [
@@ -312,10 +312,10 @@
       },
       {
         "name": "R5",
-        "full_sequence": "TTTTCTCGAGCTCCAACTTTTTGGCTGGCACCCGTGTC",
-        "total_length": 38,
-        "tm": 71.7,
-        "gc": 57.1
+        "full_sequence": "TTTTCTCGAGCTCCAACTTTTTGGCTGGCACC",
+        "total_length": 32,
+        "tm": 64.8,
+        "gc": 54.5
       }
     ],
     "primer_pairs": [
@@ -446,6 +446,7 @@
         "pair": "NdeI + XhoI",
         "score": 94.8,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "passes every hard filter"
@@ -455,6 +456,7 @@
         "pair": "SphI + SgrAI",
         "score": 93.2,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 149,
         "features_removed": "none",
         "reason": "passes every hard filter"
@@ -464,6 +466,7 @@
         "pair": "NdeI + PspXI",
         "score": 89.5,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "passes every hard filter"
@@ -473,6 +476,7 @@
         "pair": "HpaI + MluI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
@@ -482,6 +486,7 @@
         "pair": "MluI + HpaI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
@@ -491,6 +496,7 @@
         "pair": "XhoI + NdeI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
@@ -500,6 +506,7 @@
         "pair": "NcoI + XhoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516"
@@ -509,6 +516,7 @@
         "pair": "XhoI + NcoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
@@ -518,6 +526,7 @@
         "pair": "SgrAI + SphI",
         "score": 93.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 149,
         "features_removed": "none",
         "reason": "SgrAI lies downstream of SphI in the vector (4,924 > 4,776); this ordering would invert the insert relative to the promoter"
@@ -527,6 +536,7 @@
         "pair": "BssHII + HpaI",
         "score": 92.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 92,
         "features_removed": "none",
         "reason": "BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
@@ -536,6 +546,7 @@
         "pair": "HpaI + BssHII",
         "score": 92.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 92,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
@@ -545,6 +556,7 @@
         "pair": "NruI + PvuI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 342,
         "features_removed": "none",
         "reason": "NruI site at 1,287 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
@@ -554,6 +566,7 @@
         "pair": "PvuI + NruI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 342,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; NruI site at 1,287 lies outside the declared insertion window 4,675-6,763"
@@ -563,6 +576,7 @@
         "pair": "PvuI + SmaI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 125,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763"
@@ -572,6 +586,7 @@
         "pair": "SmaI + PvuI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 125,
         "features_removed": "none",
         "reason": "SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
@@ -581,6 +596,7 @@
         "pair": "NcoI + NdeI",
         "score": 90.5,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 61,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516"
@@ -590,6 +606,7 @@
         "pair": "NdeI + NcoI",
         "score": 90.5,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 61,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516; NdeI lies downstream of NcoI in the vector (5,130 > 5,070); this ordering would invert the insert relative to the promoter"
@@ -599,6 +616,7 @@
         "pair": "PvuI + XmaI",
         "score": 90.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 123,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763"
@@ -608,6 +626,7 @@
         "pair": "XmaI + PvuI",
         "score": 90.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 123,
         "features_removed": "none",
         "reason": "XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
@@ -617,6 +636,7 @@
         "pair": "ApaI + MluI",
         "score": 90.0,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 204,
         "features_removed": "none",
         "reason": "ApaI cuts the insert at 770, 1129; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"

@@ -145,12 +145,26 @@ def validate(c: Construct, *, insert: str, vector: str,
         pep = str(Seq(orf[:len(orf) // 3 * 3]).translate())
         stop = pep.find("*")
         coding = pep[:stop] if stop >= 0 else pep
-        c.add("open reading frame", "PASS" if stop >= 0 else "FAIL",
-              f"{len(coding)} aa from the vector start codon at "
-              f"{orf_start:,} to the first stop"
-              if stop >= 0 else "no stop codon reached downstream")
         spans = (orf_start <= c.insert_start
                  and orf_start + 3 * len(coding) >= c.insert_end)
+        if stop < 0:
+            orf_verdict = "FAIL"
+            orf_detail = "no stop codon reached downstream"
+        elif not spans:
+            orf_verdict = "FAIL"
+            stop_pos = orf_start + 3 * len(coding)
+            short_bp = max(0, c.insert_end - stop_pos)
+            orf_detail = (
+                f"truncated at {len(coding)} aa (stop at {stop_pos:,}, "
+                f"{short_bp:,} bp short of insert end at {c.insert_end:,})"
+            )
+        else:
+            orf_verdict = "PASS"
+            orf_detail = (
+                f"{len(coding)} aa from the vector start codon at "
+                f"{orf_start:,} to the first stop"
+            )
+        c.add("open reading frame", orf_verdict, orf_detail)
         c.add("insert translated in frame", "PASS" if spans else "FAIL",
               "the reading frame runs through the entire insert"
               if spans else

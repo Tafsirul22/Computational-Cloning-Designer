@@ -24,7 +24,7 @@
     "outdir": "examples",
     "author": "",
     "course": "BTE401",
-    "created_at": "2026-12-13T17:34:58+00:00"
+    "created_at": "2026-12-13T17:44:13+00:00"
   },
   "blocking": [],
   "captions": {
@@ -127,7 +127,7 @@
         "hairpin_tm": 40.6555467158002,
         "homodimer_tm": -7.946786431366547,
         "end_stability": -2.112063686770951,
-        "score": 68.0,
+        "score": 67.9,
         "warnings": "Tm 66.3 C is 6.3 C from the 60 C target; moderate hairpin, Tm 40.7 C",
         "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATC",
         "total_length": 32,
@@ -136,34 +136,34 @@
       {
         "name": "F4",
         "direction": "forward",
-        "anneal": "ATGGAGGAGCCGCAGTCAGATCCTAG",
+        "anneal": "ATGGAGGAGCCGCAGTCA",
         "tail": "TTTTCATATG",
-        "tm": 69.05609276884547,
-        "gc": 57.692307692307686,
-        "hairpin_tm": 37.29902947683456,
-        "homodimer_tm": -0.3844011783505721,
-        "end_stability": -1.5645086867709432,
-        "score": 68.0,
-        "warnings": "Tm 69.1 C is 9.1 C from the 60 C target; moderate hairpin, Tm 37.3 C",
-        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAG",
-        "total_length": 36,
-        "anneal_length": 26
+        "tm": 63.274512593701445,
+        "gc": 61.111111111111114,
+        "hairpin_tm": 40.6555467158002,
+        "homodimer_tm": -7.946786431366547,
+        "end_stability": -0.8138662289246841,
+        "score": 65.9,
+        "warnings": "Tm 63.3 C is 3.3 C from the 60 C target; GC 61% outside 40-60%; moderate hairpin, Tm 40.7 C; no 3' G/C clamp",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCA",
+        "total_length": 28,
+        "anneal_length": 18
       },
       {
         "name": "F5",
         "direction": "forward",
-        "anneal": "ATGGAGGAGCCGCAGTCAGATCCTAGC",
+        "anneal": "ATGGAGGAGCCGCAGTCAG",
         "tail": "TTTTCATATG",
-        "tm": 71.0322374378917,
-        "gc": 59.25925925925925,
-        "hairpin_tm": 37.29902947683456,
-        "homodimer_tm": -0.3844011783505721,
-        "end_stability": -1.7482712289277842,
-        "score": 68.0,
-        "warnings": "Tm 71.0 C is 11.0 C from the 60 C target; moderate hairpin, Tm 37.3 C",
-        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAGC",
-        "total_length": 37,
-        "anneal_length": 27
+        "tm": 64.15875716342953,
+        "gc": 63.1578947368421,
+        "hairpin_tm": 40.6555467158002,
+        "homodimer_tm": -7.946786431366547,
+        "end_stability": -0.1710700000062043,
+        "score": 64.4,
+        "warnings": "Tm 64.2 C is 4.2 C from the 60 C target; GC 63% outside 40-60%; moderate hairpin, Tm 40.7 C",
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAG",
+        "total_length": 29,
+        "anneal_length": 19
       },
       {
         "name": "R1",
@@ -270,17 +270,17 @@
       },
       {
         "name": "F4",
-        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAG",
-        "total_length": 36,
-        "tm": 69.1,
-        "gc": 57.7
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCA",
+        "total_length": 28,
+        "tm": 63.3,
+        "gc": 61.1
       },
       {
         "name": "F5",
-        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAGATCCTAGC",
-        "total_length": 37,
-        "tm": 71.0,
-        "gc": 59.3
+        "full_sequence": "TTTTCATATGATGGAGGAGCCGCAGTCAG",
+        "total_length": 29,
+        "tm": 64.2,
+        "gc": 63.2
       },
       {
         "name": "R1",
@@ -320,6 +320,66 @@
     ],
     "primer_pairs": [
       {
+        "pair": "F4 + R1",
+        "forward": "F4",
+        "reverse": "R1",
+        "forward_tm": 63.3,
+        "reverse_tm": 60.8,
+        "tm_difference": 2.5,
+        "heterodimer_tm": 10.7,
+        "amplicon_bp": 1199,
+        "pair_score": 72.9,
+        "flags": "none"
+      },
+      {
+        "pair": "F4 + R2",
+        "forward": "F4",
+        "reverse": "R2",
+        "forward_tm": 63.3,
+        "reverse_tm": 62.0,
+        "tm_difference": 1.2,
+        "heterodimer_tm": 10.7,
+        "amplicon_bp": 1199,
+        "pair_score": 71.7,
+        "flags": "none"
+      },
+      {
+        "pair": "F4 + R4",
+        "forward": "F4",
+        "reverse": "R4",
+        "forward_tm": 63.3,
+        "reverse_tm": 63.7,
+        "tm_difference": 0.4,
+        "heterodimer_tm": 10.7,
+        "amplicon_bp": 1199,
+        "pair_score": 69.9,
+        "flags": "none"
+      },
+      {
+        "pair": "F5 + R1",
+        "forward": "F5",
+        "reverse": "R1",
+        "forward_tm": 64.2,
+        "reverse_tm": 60.8,
+        "tm_difference": 3.4,
+        "heterodimer_tm": 18.3,
+        "amplicon_bp": 1199,
+        "pair_score": 69.5,
+        "flags": "Tm mismatch 3.4 C"
+      },
+      {
+        "pair": "F5 + R5",
+        "forward": "F5",
+        "reverse": "R5",
+        "forward_tm": 64.2,
+        "reverse_tm": 64.4,
+        "tm_difference": 0.2,
+        "heterodimer_tm": 18.3,
+        "amplicon_bp": 1199,
+        "pair_score": 69.2,
+        "flags": "none"
+      },
+      {
         "pair": "F1 + R5",
         "forward": "F1",
         "reverse": "R5",
@@ -329,6 +389,30 @@
         "heterodimer_tm": 20.0,
         "amplicon_bp": 1199,
         "pair_score": 68.9,
+        "flags": "none"
+      },
+      {
+        "pair": "F5 + R4",
+        "forward": "F5",
+        "reverse": "R4",
+        "forward_tm": 64.2,
+        "reverse_tm": 63.7,
+        "tm_difference": 0.5,
+        "heterodimer_tm": 18.3,
+        "amplicon_bp": 1199,
+        "pair_score": 68.9,
+        "flags": "none"
+      },
+      {
+        "pair": "F5 + R2",
+        "forward": "F5",
+        "reverse": "R2",
+        "forward_tm": 64.2,
+        "reverse_tm": 62.0,
+        "tm_difference": 2.1,
+        "heterodimer_tm": 18.3,
+        "amplicon_bp": 1199,
+        "pair_score": 68.3,
         "flags": "none"
       },
       {
@@ -354,90 +438,6 @@
         "amplicon_bp": 1199,
         "pair_score": 67.7,
         "flags": "Tm mismatch 4.7 C"
-      },
-      {
-        "pair": "F1 + R4",
-        "forward": "F1",
-        "reverse": "R4",
-        "forward_tm": 65.5,
-        "reverse_tm": 63.7,
-        "tm_difference": 1.8,
-        "heterodimer_tm": 20.0,
-        "amplicon_bp": 1199,
-        "pair_score": 67.2,
-        "flags": "none"
-      },
-      {
-        "pair": "F2 + R1",
-        "forward": "F2",
-        "reverse": "R1",
-        "forward_tm": 65.6,
-        "reverse_tm": 60.8,
-        "tm_difference": 4.9,
-        "heterodimer_tm": 22.2,
-        "amplicon_bp": 1199,
-        "pair_score": 67.0,
-        "flags": "Tm mismatch 4.9 C"
-      },
-      {
-        "pair": "F1 + R2",
-        "forward": "F1",
-        "reverse": "R2",
-        "forward_tm": 65.5,
-        "reverse_tm": 62.0,
-        "tm_difference": 3.5,
-        "heterodimer_tm": 20.0,
-        "amplicon_bp": 1199,
-        "pair_score": 66.5,
-        "flags": "Tm mismatch 3.5 C"
-      },
-      {
-        "pair": "F3 + R1",
-        "forward": "F3",
-        "reverse": "R1",
-        "forward_tm": 66.3,
-        "reverse_tm": 60.8,
-        "tm_difference": 5.5,
-        "heterodimer_tm": 22.2,
-        "amplicon_bp": 1199,
-        "pair_score": 66.5,
-        "flags": "Tm mismatch 5.5 C"
-      },
-      {
-        "pair": "F4 + R1",
-        "forward": "F4",
-        "reverse": "R1",
-        "forward_tm": 69.1,
-        "reverse_tm": 60.8,
-        "tm_difference": 8.3,
-        "heterodimer_tm": 24.7,
-        "amplicon_bp": 1199,
-        "pair_score": 66.5,
-        "flags": "Tm mismatch 8.3 C"
-      },
-      {
-        "pair": "F5 + R1",
-        "forward": "F5",
-        "reverse": "R1",
-        "forward_tm": 71.0,
-        "reverse_tm": 60.8,
-        "tm_difference": 10.3,
-        "heterodimer_tm": 24.7,
-        "amplicon_bp": 1199,
-        "pair_score": 66.5,
-        "flags": "Tm mismatch 10.3 C"
-      },
-      {
-        "pair": "F2 + R4",
-        "forward": "F2",
-        "reverse": "R4",
-        "forward_tm": 65.6,
-        "reverse_tm": 63.7,
-        "tm_difference": 2.0,
-        "heterodimer_tm": 22.2,
-        "amplicon_bp": 1199,
-        "pair_score": 66.4,
-        "flags": "none"
       }
     ],
     "enzyme_pairs": [
@@ -446,6 +446,7 @@
         "pair": "NdeI + XhoI",
         "score": 94.8,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "passes every hard filter"
@@ -455,6 +456,7 @@
         "pair": "NdeI + PspXI",
         "score": 89.5,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "passes every hard filter"
@@ -464,6 +466,7 @@
         "pair": "ApaI + MluI",
         "score": 100.0,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 204,
         "features_removed": "none",
         "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
@@ -473,6 +476,7 @@
         "pair": "MluI + ApaI",
         "score": 100.0,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 204,
         "features_removed": "none",
         "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
@@ -482,6 +486,7 @@
         "pair": "ApaI + BssHII",
         "score": 97.0,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 209,
         "features_removed": "none",
         "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
@@ -491,6 +496,7 @@
         "pair": "BssHII + ApaI",
         "score": 97.0,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 209,
         "features_removed": "none",
         "reason": "BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
@@ -500,6 +506,7 @@
         "pair": "ApaI + HpaI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 300,
         "features_removed": "none",
         "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
@@ -509,6 +516,7 @@
         "pair": "HpaI + ApaI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 300,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
@@ -518,6 +526,7 @@
         "pair": "HpaI + MluI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
@@ -527,6 +536,7 @@
         "pair": "MluI + HpaI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
@@ -536,6 +546,7 @@
         "pair": "ApaI + PspOMI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 5,
         "features_removed": "none",
         "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763"
@@ -545,6 +556,7 @@
         "pair": "MluI + PspOMI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 208,
         "features_removed": "none",
         "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763"
@@ -554,6 +566,7 @@
         "pair": "PspOMI + ApaI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 5,
         "features_removed": "none",
         "reason": "PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
@@ -563,6 +576,7 @@
         "pair": "PspOMI + MluI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 208,
         "features_removed": "none",
         "reason": "PspOMI site at 4,036 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
@@ -572,6 +586,7 @@
         "pair": "XhoI + NdeI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
@@ -581,6 +596,7 @@
         "pair": "NcoI + XhoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 477"
@@ -590,6 +606,7 @@
         "pair": "XhoI + NcoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 477; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
@@ -599,6 +616,7 @@
         "pair": "ApaI + HincII",
         "score": 92.9,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 300,
         "features_removed": "none",
         "reason": "ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; HincII site at 3,741 lies outside the declared insertion window 4,675-6,763"
@@ -608,6 +626,7 @@
         "pair": "HincII + ApaI",
         "score": 92.9,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 300,
         "features_removed": "none",
         "reason": "HincII site at 3,741 lies outside the declared insertion window 4,675-6,763; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763"
@@ -617,6 +636,7 @@
         "pair": "HincII + MluI",
         "score": 92.9,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "HincII site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"

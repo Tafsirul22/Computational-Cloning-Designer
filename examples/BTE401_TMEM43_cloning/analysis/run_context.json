@@ -24,7 +24,7 @@
     "outdir": "examples",
     "author": "",
     "course": "BTE401",
-    "created_at": "2026-12-13T17:34:31+00:00"
+    "created_at": "2026-12-13T17:44:00+00:00"
   },
   "blocking": [
     "the selected pair XbaI + XhoI fails a mandatory check: digest removes protected vector feature(s): RBS"
@@ -445,183 +445,213 @@
     "enzyme_pairs": [
       {
         "rank": 1,
-        "pair": "XbaI + XhoI",
-        "score": 79.2,
-        "verdict": "REJECTED",
-        "excised_bp": 1644,
-        "features_removed": "RBS",
-        "reason": "digest removes protected vector feature(s): RBS"
-      },
-      {
-        "rank": 2,
         "pair": "NdeI + XhoI",
         "score": 94.8,
         "verdict": "accepted",
+        "requested": "no",
         "excised_bp": 1545,
+        "features_removed": "none",
+        "reason": "passes every hard filter"
+      },
+      {
+        "rank": 2,
+        "pair": "SphI + SgrAI",
+        "score": 93.2,
+        "verdict": "accepted",
+        "requested": "no",
+        "excised_bp": 149,
         "features_removed": "none",
         "reason": "passes every hard filter"
       },
       {
         "rank": 3,
-        "pair": "SphI + SgrAI",
-        "score": 93.2,
+        "pair": "NdeI + PspXI",
+        "score": 89.5,
         "verdict": "accepted",
-        "excised_bp": 149,
+        "requested": "no",
+        "excised_bp": 1545,
         "features_removed": "none",
         "reason": "passes every hard filter"
       },
       {
         "rank": 4,
-        "pair": "NdeI + PspXI",
-        "score": 89.5,
-        "verdict": "accepted",
-        "excised_bp": 1545,
-        "features_removed": "none",
-        "reason": "passes every hard filter"
-      },
-      {
-        "rank": 5,
         "pair": "HpaI + MluI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 6,
+        "rank": 5,
         "pair": "MluI + HpaI",
         "score": 95.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 503,
         "features_removed": "none",
         "reason": "MluI site at 4,243 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 7,
+        "rank": 6,
         "pair": "XhoI + NdeI",
         "score": 94.8,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1545,
         "features_removed": "none",
         "reason": "XhoI lies downstream of NdeI in the vector (6,674 > 5,130); this ordering would invert the insert relative to the promoter"
       },
       {
-        "rank": 8,
+        "rank": 7,
         "pair": "NcoI + XhoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516"
       },
       {
-        "rank": 9,
+        "rank": 8,
         "pair": "XhoI + NcoI",
         "score": 94.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 1605,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516; XhoI lies downstream of NcoI in the vector (6,674 > 5,070); this ordering would invert the insert relative to the promoter"
       },
       {
-        "rank": 10,
+        "rank": 9,
         "pair": "SgrAI + SphI",
         "score": 93.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 149,
         "features_removed": "none",
         "reason": "SgrAI lies downstream of SphI in the vector (4,924 > 4,776); this ordering would invert the insert relative to the promoter"
       },
       {
-        "rank": 11,
+        "rank": 10,
         "pair": "BssHII + HpaI",
         "score": 92.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 92,
         "features_removed": "none",
         "reason": "BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763; HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 12,
+        "rank": 11,
         "pair": "HpaI + BssHII",
         "score": 92.1,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 92,
         "features_removed": "none",
         "reason": "HpaI site at 3,741 lies outside the declared insertion window 4,675-6,763; BssHII site at 3,832 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 13,
+        "rank": 12,
         "pair": "NruI + PvuI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 342,
         "features_removed": "none",
         "reason": "NruI site at 1,287 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 14,
+        "rank": 13,
         "pair": "PvuI + NruI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 342,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; NruI site at 1,287 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 15,
+        "rank": 14,
         "pair": "PvuI + SmaI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 125,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 16,
+        "rank": 15,
         "pair": "SmaI + PvuI",
         "score": 90.6,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 125,
         "features_removed": "none",
         "reason": "SmaI site at 1,070 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 17,
+        "rank": 16,
         "pair": "NcoI + NdeI",
         "score": 90.5,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 61,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516"
       },
       {
-        "rank": 18,
+        "rank": 17,
         "pair": "NdeI + NcoI",
         "score": 90.5,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 61,
         "features_removed": "none",
         "reason": "NcoI cuts the insert at 516; NdeI lies downstream of NcoI in the vector (5,130 > 5,070); this ordering would invert the insert relative to the promoter"
       },
       {
-        "rank": 19,
+        "rank": 18,
         "pair": "PvuI + XmaI",
         "score": 90.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 123,
         "features_removed": "none",
         "reason": "PvuI site at 946 lies outside the declared insertion window 4,675-6,763; XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763"
       },
       {
-        "rank": 20,
+        "rank": 19,
         "pair": "XmaI + PvuI",
         "score": 90.2,
         "verdict": "REJECTED",
+        "requested": "no",
         "excised_bp": 123,
         "features_removed": "none",
         "reason": "XmaI site at 1,068 lies outside the declared insertion window 4,675-6,763; PvuI site at 946 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 20,
+        "pair": "ApaI + MluI",
+        "score": 90.0,
+        "verdict": "REJECTED",
+        "requested": "no",
+        "excised_bp": 204,
+        "features_removed": "none",
+        "reason": "ApaI cuts the insert at 770, 1129; ApaI site at 4,040 lies outside the declared insertion window 4,675-6,763; MluI site at 4,243 lies outside the declared insertion window 4,675-6,763"
+      },
+      {
+        "rank": 41,
+        "pair": "XbaI + XhoI",
+        "score": 79.2,
+        "verdict": "REJECTED",
+        "requested": "yes",
+        "excised_bp": 1644,
+        "features_removed": "RBS",
+        "reason": "digest removes protected vector feature(s): RBS"
       }
     ],
     "enzyme_facts": [
@@ -1050,8 +1080,8 @@
       },
       {
         "check": "open reading frame",
-        "result": "PASS",
-        "detail": "5 aa from the vector start codon at 5,071 to the first stop"
+        "result": "FAIL",
+        "detail": "truncated at 5 aa (stop at 5,086, 1,153 bp short of insert end at 6,239)"
       },
       {
         "check": "insert translated in frame",
@@ -1152,7 +1182,7 @@
     "gene": "The TMEM43 coding sequence was retrieved from NM_024334.3 (Homo sapiens). The annotated CDS spans 143..1345 on the transcript, giving 1,203 bp and 401 codons. The computed translation is identical to the protein recorded on the same entry, confirming the extracted reading frame.",
     "insert": "The insert is the TMEM43 CDS, 1,203 bp.",
     "primer_method": "Cloning primers must anneal at the CDS termini, so candidates were enumerated by varying the annealing length at a fixed anchor rather than by unconstrained design, which drifts inward and would amplify a truncated insert. Each candidate was then scored with Primer3's thermodynamic calculators (Primer3 nearest-neighbour; Na+ 50 mM, Mg2+ 1.5 mM, dNTP 0.6 mM, primer 250 nM). Penalties for melting-temperature deviation, GC content, hairpin and self-dimer stability, 3' end composition and base runs are listed per primer.",
-    "enzymes": "Enzymes were screened against the insert and the complete vector. Hard filters are applied before any ranking: an enzyme that cuts the insert, that does not cut the vector exactly once, whose ends are compatible with its partner's, or whose digest would remove a protected vector feature, is rejected outright and can never be recommended regardless of its score. The selected pair removes RBS, which is why it fails the protected-feature filter.",
+    "enzymes": "Enzymes were screened against the insert and the complete vector. Hard filters are applied before any ranking: an enzyme that cuts the insert, that does not cut the vector exactly once, whose ends are compatible with its partner's, or whose digest would remove a protected vector feature, is rejected outright and can never be recommended regardless of its score. The requested pair XbaI + XhoI (score 79.2) was rejected. The selected pair removes RBS, which is why it fails the protected-feature filter.",
     "formula": "SCORE = 20 x s_vector_context  +  20 x s_directionality  +  20 x s_frame_and_tags  +  15 x s_overhang  +  15 x s_availability  +  10 x s_insert_margin\n\nwhere each s is normalised to 0..1:\n  s_vector_context   (weight 20)  1 if both enzymes cut the vector exactly once\n  s_directionality   (weight 20)  1 if the two ends are incompatible\n  s_frame_and_tags   (weight 20)  1 if tags and reading frame survive the digest\n  s_overhang         (weight 15)  mean of min(overhang length,4)/4; blunt scores 0.35\n  s_availability     (weight 15)  mean of min(suppliers,10)/10, +0.25 if on Addgene Open\n  s_insert_margin    (weight 10)  1 if neither enzyme cuts the insert",
     "approach": "The insert is placed between the XbaI and XhoI sites of pET-28a(+) derivative. The 1,643 bp fragment between the two cuts is removed and replaced by the insert, giving a 6,401 bp recombinant plasmid. Because the two enzymes leave incompatible ends, the insert can ligate in only one orientation.",
     "construction": "Proposed, not performed. The coding sequence is amplified from a suitable template with the designed primers and a high-fidelity polymerase. The amplicon and the vector are digested with the selected enzymes, the digested vector is dephosphorylated to suppress self-ligation, both fragments are purified, and the insert is ligated into the prepared backbone with T4 DNA ligase.",
