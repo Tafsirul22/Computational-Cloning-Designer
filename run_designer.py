@@ -21,25 +21,27 @@ from ccd.inputs import CloningRequest, prompt_for_request
 from ccd.pipeline import run
 
 HERE = Path(__file__).resolve().parent
+FIXTURES = HERE / "tests" / "marker" / "fixtures"
 
+# Presets point at the bundled records rather than at a bare accession, so a
+# preset run is deterministic and needs no network. Type an accession at the
+# interactive prompt instead to retrieve a record live from NCBI.
 PRESETS = {
     "bte401": CloningRequest(
         project_name="BTE401_TMEM43_cloning",
         gene_symbol="TMEM43", organism="Homo sapiens",
-        accession="NM_024334",
+        accession=str(FIXTURES / "NM_024334.gb"),
         vector_name="pET-28a(+) derivative",
-        vector_file=str(HERE / "tests" / "marker" / "fixtures"
-                        / "OL989372_pET28a_derivative.gb"),
+        vector_file=str(FIXTURES / "OL989372_pET28a_derivative.gb"),
         forward_enzyme="XbaI", reverse_enzyme="XhoI",
         keep_native_stop=True, course="BTE401",
     ),
     "bte401-corrected": CloningRequest(
         project_name="BTE401_TMEM43_corrected",
         gene_symbol="TMEM43", organism="Homo sapiens",
-        accession="NM_024334",
+        accession=str(FIXTURES / "NM_024334.gb"),
         vector_name="pET-28a(+) derivative",
-        vector_file=str(HERE / "tests" / "marker" / "fixtures"
-                        / "OL989372_pET28a_derivative.gb"),
+        vector_file=str(FIXTURES / "OL989372_pET28a_derivative.gb"),
         forward_enzyme="", reverse_enzyme="",
         keep_native_stop=False, course="BTE401",
     ),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -175,6 +176,10 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     if req.vector_file and Path(req.vector_file).exists():
         vec, vprov = retrieve.load_or_fetch(req.vector_file, out / "input")
         provenance_rows.append(vprov.as_dict())
+        # Copy the vector record in, so the package carries both inputs and
+        # can be re-run or audited without the original machine.
+        shutil.copyfile(req.vector_file,
+                        out / "input" / Path(req.vector_file).name)
         vseq = str(vec.seq).upper()
         protected = _protected(vec)
     else:
