@@ -1,4 +1,15 @@
 # Pinned for reproducibility. The marker harness in tests/marker/ is stdlib-only
-# and runs before any of this is installed; everything else needs Biopython.
-biopython==1.86
+# and runs before any of this is installed.
+#
+# Core analysis
+biopython==1.86          # restriction catalogue (REBASE), SeqIO, translation
+primer3-py==2.4.0        # primer thermodynamics: Tm, hairpin, dimers
+numpy==2.4.0
+
+# Report and figures
+matplotlib==3.10.8       # all figures; Agg backend, no display needed
+python-docx==1.2.0       # DOCX report
+
+# Tests
 pytest==9.1.1
+pillow==12.0.0           # asserts rendered figure dimensions
