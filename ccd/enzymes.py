@@ -320,3 +320,84 @@ def formula_text() -> str:
     for k, w in WEIGHTS.items():
         lines.append(f"  s_{k:<16} (weight {w:>2})  {desc[k]}")
     return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------
+# Cleavage-near-end flanking-base table (AUDIT.md G-07)
+# Minimum 5' leader nucleotides required for >75-90% cleavage efficiency
+# near linear PCR fragment termini (curated from NEB "Cleavage Close to
+# the End of DNA Fragments" reference data; conservative fallback = 6 nt).
+# --------------------------------------------------------------------------
+
+DEFAULT_FLANKING_NT = 6
+
+CLEAVAGE_NEAR_END_NT: dict[str, int] = {
+    "AatII": 6, "Acc65I": 6, "AclI": 6, "AfeI": 4, "AflII": 6, "AgeI": 6,
+    "ApaI": 6, "ApaLI": 6, "AscI": 8, "AseI": 6, "AvrII": 6, "BamHI": 4,
+    "BclI": 6, "BglII": 4, "BsiWI": 6, "BspEI": 6, "BspHI": 6, "BsrGI": 6,
+    "BsaI": 6, "BsmBI": 6, "BbsI": 6, "ClaI": 6, "DraI": 4, "EagI": 6,
+    "Eco31I": 6, "Eco53kI": 6, "EcoRI": 4, "EcoRV": 4, "HindIII": 6,
+    "HpaI": 6, "KpnI": 6, "MfeI": 6, "MluI": 6, "NcoI": 4, "NdeI": 6,
+    "NheI": 6, "NotI": 8, "NruI": 6, "NsiI": 6, "PacI": 8, "PmeI": 8,
+    "PstI": 6, "PvuI": 6, "PvuII": 4, "SacI": 6, "SacII": 6, "SalI": 6,
+    "SapI": 6, "SbfI": 8, "ScaI": 4, "SfiI": 8, "SmaI": 4, "SnaBI": 6,
+    "SpeI": 6, "SphI": 6, "SspI": 6, "StuI": 4, "SwaI": 8, "XbaI": 4,
+    "XhoI": 6, "XmaI": 6,
+}
+
+_LEADER_POOL = ("ACGACTGCAT", "TGCTAGTCAG", "CATGCAGTAC", "GATCGTACGA")
+
+
+def min_flanking_bases(enzyme_name: str) -> tuple[int, str]:
+    """Return (min_nt, provenance_note) for cleavage near a linear fragment end."""
+    if enzyme_name in CLEAVAGE_NEAR_END_NT:
+        return (CLEAVAGE_NEAR_END_NT[enzyme_name],
+                "curated vendor reference (NEB cleavage-near-end table)")
+    return (DEFAULT_FLANKING_NT,
+            f"conservative default ({DEFAULT_FLANKING_NT} nt; enzyme not in curated table)")
+
+
+def validate_leader(enzyme_name: str, leader: str,
+                    site: str = "") -> list[str]:
+    """Validate a 5' leader sequence against G-07 flanking length & junction motifs."""
+    warnings: list[str] = []
+    min_nt, note = min_flanking_bases(enzyme_name)
+    ldr = leader.upper()
+    if len(ldr) < min_nt:
+        warnings.append(
+            f"5' leader '{ldr}' ({len(ldr)} nt) is shorter than {enzyme_name} "
+            f"minimum {min_nt} nt ({note}); end-cleavage may fail")
+    if ldr and len(set(ldr)) == 1 and len(ldr) >= 4:
+        warnings.append(
+            f"5' leader '{ldr}' is a homopolymer run; balanced bases are preferred")
+    if site:
+        junction = ldr + site.upper()
+        if "GATC" in junction:
+            warnings.append(
+                f"5' leader + {enzyme_name} site creates a Dam methylation motif (GATC)")
+        if "CCAGG" in junction or "CCTGG" in junction:
+            warnings.append(
+                f"5' leader + {enzyme_name} site creates a Dcm methylation motif (CCWGG)")
+        enz = getattr(R, enzyme_name, None)
+        if enz is not None and len(enz.search(Seq(junction), linear=True)) > 1:
+            warnings.append(
+                f"5' leader + {enzyme_name} site creates a second {enzyme_name} site")
+    return warnings
+
+
+def choose_leader(enzyme_name: str, user_leader: str = "auto",
+                  site: str = "") -> tuple[str, list[str]]:
+    """Select an enzyme-appropriate 5' leader when user_leader is 'auto'/empty,
+    or validate an explicit user-supplied leader."""
+    if user_leader and user_leader.lower() != "auto":
+        ldr = user_leader.upper()
+        return ldr, validate_leader(enzyme_name, ldr, site)
+
+    min_nt, _ = min_flanking_bases(enzyme_name)
+    length = max(6, min_nt)
+    for base_pat in _LEADER_POOL:
+        cand = (base_pat * ((length // len(base_pat)) + 1))[:length]
+        if not validate_leader(enzyme_name, cand, site):
+            return cand, []
+    fallback = (_LEADER_POOL[0] * ((length // len(_LEADER_POOL[0])) + 1))[:length]
+    return fallback, validate_leader(enzyme_name, fallback, site)

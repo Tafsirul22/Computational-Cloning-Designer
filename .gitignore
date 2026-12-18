@@ -7,5 +7,8 @@ tests/marker/last_run.json
 
 # Generated packages
 output/
+build/
 dist/
+release/
+*.egg-info/
 examples/*.zip

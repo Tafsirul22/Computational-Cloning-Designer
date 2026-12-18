@@ -30,6 +30,12 @@ class CloningRequest:
     keep_native_stop: bool = False
     directional: bool = True
 
+    # Overlap assembly options (used when strategy == "overlap").
+    overlap_engine: str = "gibson"               # gibson | infusion | lic | user
+    homology_length: int = 20
+    insertion_point: int | None = None
+    resume_at: int | None = None
+
     # Enzyme preference: "" means let the engine choose.
     forward_enzyme: str = ""
     reverse_enzyme: str = ""
@@ -37,7 +43,7 @@ class CloningRequest:
     restrict_to_addgene_open: bool = False
 
     primer_candidates: int = 5
-    leader_bases: str = "TTTT"                   # placeholder; see AUDIT G-07
+    leader_bases: str = "auto"                   # "auto" selects >= enzyme min flanking nt (G-07)
 
     outdir: str = "output"
     author: str = ""
@@ -126,7 +132,7 @@ def prompt_for_request(defaults: CloningRequest | None = None
 
     print("\n[2/5] Expression vector")
     d.vector_name = _ask("Vector name", d.vector_name)
-    d.vector_file = _ask("Vector GenBank file (required for assembly)",
+    d.vector_file = _ask("Vector file (.gb, .dna, .fasta) or NCBI accession",
                          d.vector_file)
     d.cloning_host = _ask("Cloning host", d.cloning_host)
     d.expression_host = _ask("Expression host", d.expression_host)
@@ -141,18 +147,24 @@ def prompt_for_request(defaults: CloningRequest | None = None
                                    d.keep_native_stop)
 
     print("\n[4/5] Enzymes and primers")
-    d.forward_enzyme = _ask("Upstream enzyme, blank = let the engine rank", "")
-    d.reverse_enzyme = _ask("Downstream enzyme, blank = let the engine rank", "")
-    short = _ask("Restrict to enzymes (comma separated), blank = full catalogue",
-                 "")
-    d.enzyme_shortlist = tuple(s.strip() for s in short.split(",") if s.strip())
-    d.restrict_to_addgene_open = _ask_bool(
-        "Only enzymes available from the Addgene Open Enzyme collection?",
-        d.restrict_to_addgene_open)
+    if d.strategy == "overlap":
+        d.overlap_engine = _ask("Overlap engine (gibson | infusion | lic | user)",
+                                d.overlap_engine)
+        d.homology_length = int(_ask("Homology arm length (nt)",
+                                     str(d.homology_length)))
+    else:
+        d.forward_enzyme = _ask("Upstream enzyme, blank = let the engine rank", "")
+        d.reverse_enzyme = _ask("Downstream enzyme, blank = let the engine rank", "")
+        short = _ask("Restrict to enzymes (comma separated), blank = full catalogue",
+                     "")
+        d.enzyme_shortlist = tuple(s.strip() for s in short.split(",") if s.strip())
+        d.restrict_to_addgene_open = _ask_bool(
+            "Only enzymes available from the Addgene Open Enzyme collection?",
+            d.restrict_to_addgene_open)
+        d.leader_bases = _ask("Leader bases 5' of the restriction site ('auto' = enzyme-validated)",
+                              d.leader_bases)
     d.primer_candidates = int(_ask("Primer candidates per direction",
                                    str(d.primer_candidates)))
-    d.leader_bases = _ask("Leader bases 5' of the restriction site",
-                          d.leader_bases)
 
     print("\n[5/5] Report")
     d.project_name = _ask("Project name", d.project_name)

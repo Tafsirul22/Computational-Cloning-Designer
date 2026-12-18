@@ -118,6 +118,11 @@ def build_report(ctx: dict, outpath: Path) -> Path:
     doc.add_paragraph(ctx["text"]["gene"])
     _table(doc, ctx["tables"]["gene"])
     _figure(doc, fig.get("cds_qc"), ctx["captions"].get("cds_qc", ""))
+    if ctx["tables"].get("expression"):
+        doc.add_heading("1.1 Host expression feasibility", level=2)
+        _table(doc, ctx["tables"]["expression"])
+        for note_line in ctx["text"].get("expression_notes", []):
+            doc.add_paragraph(note_line, style="List Bullet")
 
     # ---------------- 2 insert preparation -----------------------------
     doc.add_heading("2. Insert preparation and primer design", level=1)

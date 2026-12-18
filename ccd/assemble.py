@@ -46,7 +46,9 @@ def cut_position(enzyme_name: str, vector: str, circular: bool = True) -> int:
 
 
 def prepare_insert_fragment(insert: str, upstream: str, downstream: str,
-                            leader: str = "TTTT") -> tuple[str, str]:
+                            leader: str = "TTTT",
+                            downstream_leader: str | None = None
+                            ) -> tuple[str, str]:
     """The insert as it exists after the tailed amplicon is digested.
 
     Ligating compatible overhangs regenerates both recognition sites, so the
@@ -59,6 +61,7 @@ def prepare_insert_fragment(insert: str, upstream: str, downstream: str,
     """
     up, down = getattr(R, upstream), getattr(R, downstream)
     up_site, down_site = str(up.site), str(down.site)
+    dn_ldr = leader if downstream_leader is None else downstream_leader
 
     core = insert
     # An upstream site ending in ATG (NdeI, NcoI) supplies the start codon;
@@ -68,7 +71,7 @@ def prepare_insert_fragment(insert: str, upstream: str, downstream: str,
 
     amplicon = (leader + up_site + core
                 + str(Seq(down_site).reverse_complement())
-                + str(Seq(leader).reverse_complement()))
+                + str(Seq(dn_ldr).reverse_complement()))
 
     a = up.search(Seq(amplicon), linear=True)
     b = down.search(Seq(amplicon), linear=True)
@@ -209,3 +212,39 @@ def validate(c: Construct, *, insert: str, vector: str,
               "translation terminates before the downstream tag"
               + (f" (reads {cterm})" if cterm else ""))
     return c
+
+
+def build_overlap(*, vector: str, insert: str, insertion_point: int,
+                  resume_at: int, engine: str, name: str) -> Construct:
+    """Assemble an overlap-cloned construct where `insert` replaces vector
+    bases between `insertion_point + 1` and `resume_at - 1` (1-based)."""
+    n = len(vector)
+    if not (1 <= insertion_point <= n and 1 <= resume_at <= n):
+        raise ValueError(
+            f"insertion_point ({insertion_point}) and resume_at ({resume_at}) "
+            f"must lie within 1..{n}")
+    left = vector[:insertion_point]
+    right = vector[resume_at - 1:]
+    if resume_at > insertion_point:
+        excised = (insertion_point + 1, resume_at - 1)
+        excised_len = resume_at - insertion_point - 1
+    else:
+        # wraps origin
+        excised = (insertion_point + 1, resume_at - 1)
+        excised_len = (n - insertion_point) + (resume_at - 1)
+
+    seq = left + insert + right
+    ins_start = len(left) + 1
+    ins_end = len(left) + len(insert)
+    return Construct(
+        name=name,
+        sequence=seq,
+        insert_start=ins_start,
+        insert_end=ins_end,
+        excised=excised,
+        excised_len=excised_len,
+        upstream_enzyme=f"overlap:{engine}",
+        downstream_enzyme=f"overlap:{engine}",
+        junction_5=left[-15:] + "|" + insert[:15],
+        junction_3=insert[-15:] + "|" + right[:15],
+    )

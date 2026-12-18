@@ -11,7 +11,7 @@ from Bio import Restriction as R
 from Bio.Seq import Seq
 from Bio.SeqUtils import gc_fraction
 
-from . import SOFTWARE, assemble, enzymes, figures, package, primers, report
+from . import SOFTWARE, assemble, enzymes, expression, figures, package, primers, report
 from . import retrieve
 from .figures import Feat, Site
 from .inputs import CloningRequest
@@ -169,17 +169,23 @@ def run(req: CloningRequest, *, progress=print) -> dict:
          "value": str(sum(cds.count(b) for b in "NRYKMSWBDHV"))},
     ]
 
+    expr_report = expression.analyze_expression(cds, req.expression_host)
+    expression_rows = expr_report.rows()
+
     # ---- 2. vector -------------------------------------------------------
     progress("  [2/8] loading the vector")
     vec = vseq = None
     protected: list = []
-    if req.vector_file and Path(req.vector_file).exists():
+    if req.vector_file:
         vec, vprov = retrieve.load_or_fetch(req.vector_file, out / "input")
         provenance_rows.append(vprov.as_dict())
-        # Copy the vector record in, so the package carries both inputs and
+        # Copy a local vector record in, so the package carries both inputs and
         # can be re-run or audited without the original machine.
-        shutil.copyfile(req.vector_file,
-                        out / "input" / Path(req.vector_file).name)
+        vpath = Path(req.vector_file)
+        if vpath.exists():
+            dest = out / "input" / vpath.name
+            if vpath.resolve() != dest.resolve():
+                shutil.copyfile(vpath, dest)
         vseq = str(vec.seq).upper()
         protected = _protected(vec)
     else:
@@ -258,18 +264,64 @@ def run(req: CloningRequest, *, progress=print) -> dict:
 
     # ---- 4. primers ------------------------------------------------------
     progress("  [4/8] designing primers")
+    is_overlap = (req.strategy or "restriction").lower() == "overlap"
+    ins_pt = req.insertion_point
+    res_at = req.resume_at
+    if is_overlap and vseq:
+        if ins_pt is None:
+            if chosen and chosen.passed:
+                ins_pt = assemble.cut_position(chosen.upstream, vseq) - 1
+                res_at = res_at or assemble.cut_position(chosen.downstream, vseq)
+            else:
+                orf0_guess = _orf_start(vseq)
+                ins_pt = (orf0_guess + 2) if orf0_guess else (window[0] if window else 1)
+                res_at = res_at or (ins_pt + 1)
+        elif res_at is None:
+            res_at = ins_pt + 1
+
     up_site = facts[chosen.upstream].site if chosen and chosen.upstream in facts else ""
     dn_site = facts[chosen.downstream].site if chosen and chosen.downstream in facts else ""
+    if not is_overlap and chosen:
+        up_leader, up_ldr_warn = enzymes.choose_leader(
+            chosen.upstream, req.leader_bases, up_site)
+        dn_leader, dn_ldr_warn = enzymes.choose_leader(
+            chosen.downstream, req.leader_bases,
+            str(Seq(dn_site).reverse_complement()) if dn_site else "")
+    else:
+        raw_ldr = req.leader_bases if req.leader_bases and req.leader_bases.lower() != "auto" else "ACGACT"
+        up_leader, dn_leader = raw_ldr.upper(), raw_ldr.upper()
+        up_ldr_warn, dn_ldr_warn = [], []
+
     fwd = primers.design_candidates(cds, direction="forward",
                                     n=req.primer_candidates)
     rev = primers.design_candidates(cds, direction="reverse",
                                     n=req.primer_candidates,
                                     keep_stop=req.keep_native_stop)
-    for p in fwd:
-        primers.add_cloning_tail(p, site=up_site, leader=req.leader_bases)
-    for p in rev:
-        primers.add_cloning_tail(p, site=str(Seq(dn_site).reverse_complement())
-                                 if dn_site else "", leader=req.leader_bases)
+
+    insert_seq = cds if req.keep_native_stop else cds[:-3]
+    overlap_design = None
+    if is_overlap and vseq and ins_pt:
+        hom = req.homology_length
+        nvec = len(vseq)
+        up_arm = (vseq + vseq)[nvec + ins_pt - hom:nvec + ins_pt]
+        dn_arm = (vseq + vseq)[res_at - 1:res_at - 1 + hom]
+        rev_tail = str(Seq(dn_arm).reverse_complement())
+        for p in fwd:
+            primers.add_cloning_tail(p, site="", leader=up_arm)
+        for p in rev:
+            primers.add_cloning_tail(p, site="", leader=rev_tail)
+        from engines.assembly import overlap_primer_design as opd
+        overlap_design = opd.design(
+            req.overlap_engine, insert_seq, up_arm, dn_arm, hom)
+    else:
+        for p in fwd:
+            primers.add_cloning_tail(p, site=up_site, leader=up_leader)
+            p.warnings.extend(w for w in up_ldr_warn if w not in p.warnings)
+        for p in rev:
+            primers.add_cloning_tail(p, site=str(Seq(dn_site).reverse_complement())
+                                     if dn_site else "", leader=dn_leader)
+            p.warnings.extend(w for w in dn_ldr_warn if w not in p.warnings)
+
     primer_rows = [p.row() for p in fwd + rev]
     core = len(cds) if req.keep_native_stop else len(cds) - 3
     pair_rows = primers.pair_report(fwd, rev, core)
@@ -278,12 +330,42 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     progress("  [5/8] assembling the construct")
     construct = None
     check_rows: list[dict] = []
-    insert_seq = cds if req.keep_native_stop else cds[:-3]
-    if vseq and chosen and chosen.excised:
+    if is_overlap and vseq and ins_pt:
+        try:
+            amplicon = fwd[0].tail + insert_seq + str(Seq(rev[0].tail).reverse_complement())
+            package.write_fasta(
+                out / "sequences" / "tailed_amplicon.fasta",
+                f"{req.gene_symbol}_amplicon_with_homology_tails", amplicon)
+            construct = assemble.build_overlap(
+                vector=vseq, insert=insert_seq, insertion_point=ins_pt,
+                resume_at=res_at, engine=req.overlap_engine,
+                name=f"{req.vector_name}-{req.gene_symbol}")
+            lead = _leader_peptide(vseq, ins_pt + 1)
+            down = _downstream_peptide(vseq, res_at)
+            assemble.validate(construct, insert=insert_seq, vector=vseq,
+                              expect_n_tag=req.want_n_terminal_tag,
+                              expect_c_tag=req.want_c_terminal_tag,
+                              tag_leader_peptide=lead,
+                              downstream_peptide=down,
+                              orf_start=_orf_start(vseq),
+                              insert_peptide=str(Seq(
+                                  insert_seq[:len(insert_seq) // 3 * 3]
+                              ).translate()).rstrip("*"))
+            if overlap_design:
+                for chk in overlap_design.checks:
+                    construct.add(f"overlap: {chk.name}", chk.status, chk.detail)
+            check_rows = [{"check": a, "result": b, "detail": c}
+                          for a, b, c in construct.checks]
+            package.write_fasta(
+                out / "sequences" / "recombinant_plasmid.fasta",
+                construct.name, construct.sequence)
+        except ValueError as exc:
+            blocking.append(f"assembly not attempted: {exc}")
+    elif vseq and chosen and chosen.excised:
         try:
             fragment, amplicon = assemble.prepare_insert_fragment(
                 insert_seq, chosen.upstream, chosen.downstream,
-                req.leader_bases)
+                up_leader, downstream_leader=dn_leader)
             package.write_fasta(
                 out / "sequences" / "tailed_amplicon.fasta",
                 f"{req.gene_symbol}_amplicon_with_cloning_tails", amplicon)
@@ -304,6 +386,18 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                               insert_peptide=str(Seq(
                                   insert_seq[:len(insert_seq)//3*3]
                               ).translate()).rstrip("*"))
+            f_min, f_note = enzymes.min_flanking_bases(chosen.upstream)
+            r_min, r_note = enzymes.min_flanking_bases(chosen.downstream)
+            construct.add(
+                f"5' flanking leader ({chosen.upstream})",
+                "FLAG" if up_ldr_warn else "PASS",
+                "; ".join(up_ldr_warn) if up_ldr_warn
+                else f"'{up_leader}' ({len(up_leader)} nt >= {f_min} nt min; {f_note})")
+            construct.add(
+                f"5' flanking leader ({chosen.downstream})",
+                "FLAG" if dn_ldr_warn else "PASS",
+                "; ".join(dn_ldr_warn) if dn_ldr_warn
+                else f"'{dn_leader}' ({len(dn_leader)} nt >= {r_min} nt min; {r_note})")
             check_rows = [{"check": a, "result": b, "detail": c}
                           for a, b, c in construct.checks]
             package.write_fasta(
@@ -412,10 +506,11 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             cfeats.append(Feat(req.gene_symbol, construct.insert_start,
                                construct.insert_end, 1, "insert"))
             csites = []
-            for nm in {chosen.upstream, chosen.downstream}:
-                hits = getattr(R, nm).search(Seq(construct.sequence),
-                                             linear=False)
-                csites.extend(Site(nm, h) for h in hits)
+            if not is_overlap and chosen:
+                for nm in {chosen.upstream, chosen.downstream}:
+                    hits = getattr(R, nm).search(Seq(construct.sequence),
+                                                 linear=False)
+                    csites.extend(Site(nm, h) for h in hits)
             n = nextfig()
             figs["vector_after"] = figures.circular_plasmid_map(
                 fdir, "fig_recombinant", name=construct.name,
@@ -450,6 +545,8 @@ def run(req: CloningRequest, *, progress=print) -> dict:
 
             lead_dna = cseq[orf0 - 1:construct.insert_start - 1]
             tail_dna = codon_window(construct.insert_end + 1, 0, 14)
+            up_lbl = f"{req.overlap_engine} 5' junction" if is_overlap else f"{chosen.upstream} site"
+            dn_lbl = f"{req.overlap_engine} 3' junction" if is_overlap else f"{chosen.downstream} site"
             n = nextfig()
             figs["cassette"] = figures.cassette_map(
                 fdir, "fig_cassette",
@@ -457,13 +554,13 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                           (req.gene_symbol, insert_seq, "insert"),
                           ("vector 3' extension", tail_dna, "tag")],
                 peptide_rows=[
-                    row(f"5' junction -- {chosen.upstream} site, "
+                    row(f"5' junction -- {up_lbl}, "
                         f"start codon and tag leader into the insert",
                         codon_window(construct.insert_start, 7, 7)),
                     row(f"insert, first 15 codons",
                         codon_window(construct.insert_start, 0, 15)),
                     row(f"3' junction -- insert reading into the "
-                        f"{chosen.downstream} site and C-terminal tag",
+                        f"{dn_lbl} and C-terminal tag",
                         codon_window(construct.insert_end + 1, 7, 9)),
                 ],
                 number=n, title="Expression cassette and reading frame",
@@ -478,6 +575,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     progress("  [7/8] writing tables and the report")
     tdir = out / "tables"
     package.write_csv(tdir / "gene_identification.csv", gene_table)
+    package.write_csv(tdir / "expression_feasibility.csv", expression_rows)
     package.write_csv(tdir / "primer_candidates.csv", primer_rows)
     package.write_csv(tdir / "primer_pairs.csv", pair_rows)
     package.write_csv(tdir / "enzyme_pairs_ranked.csv", enzyme_pair_rows)
@@ -505,6 +603,7 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         "captions": captions,
         "tables": {
             "gene": gene_table,
+            "expression": expression_rows,
             "primers": primer_rows,
             "final_primers": final_primer_rows,
             "primer_pairs": pair_rows[:10],
@@ -514,9 +613,12 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             "construct_checks": check_rows,
             "provenance": provenance_rows,
         },
-        "text": _narrative(req, rec, organism, cds, span, protein,
-                           ref_protein, chosen, construct, vec,
-                           blocking),
+        "text": {
+            **_narrative(req, rec, organism, cds, span, protein,
+                         ref_protein, chosen, construct, vec,
+                         blocking),
+            "expression_notes": expr_report.notes,
+        },
     }
     report_path = report.build_report(
         ctx, out / f"{req.project_name}_report.docx")
@@ -534,8 +636,12 @@ def run(req: CloningRequest, *, progress=print) -> dict:
 
     return {"outdir": out, "zip": zip_path, "report": report_path,
             "figures": figs, "blocking": blocking,
-            "chosen_pair": chosen.pair if chosen else None,
-            "chosen_passed": bool(chosen and chosen.passed),
+            "strategy": "overlap" if is_overlap else "restriction",
+            "chosen_pair": (f"overlap:{req.overlap_engine}" if is_overlap
+                            else (chosen.pair if chosen else None)),
+            "chosen_passed": (True if is_overlap and construct and not construct.failed
+                              else bool(chosen and chosen.passed)),
+            "expression_verdict": expr_report.verdict,
             "construct_len": construct.length if construct else None,
             "failed_checks": [c[0] for c in construct.failed] if construct
             else []}
@@ -587,26 +693,44 @@ def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
         enz += (" The selected pair removes " +
                 ", ".join(chosen.damaged_features) +
                 ", which is why it fails the protected-feature filter.")
-    approach = (
-        f"The insert is placed between the {chosen.upstream} and "
-        f"{chosen.downstream} sites of {req.vector_name}. "
-        if chosen else
-        "No enzyme pair satisfied every mandatory filter. ")
+    is_overlap = (req.strategy or "restriction").lower() == "overlap"
+    if is_overlap:
+        approach = (
+            f"The insert is joined into {req.vector_name} by "
+            f"{req.overlap_engine.upper()} overlap-based assembly using "
+            f"{req.homology_length} nt vector-homology tails.")
+    else:
+        approach = (
+            f"The insert is placed between the {chosen.upstream} and "
+            f"{chosen.downstream} sites of {req.vector_name}. "
+            if chosen else
+            "No enzyme pair satisfied every mandatory filter. ")
     if construct:
         approach += (
-            f"The {construct.excised_len:,} bp fragment between the two cuts "
+            f"The {construct.excised_len:,} bp fragment between the two "
+            f"{'junctions' if is_overlap else 'cuts'} "
             f"is removed and replaced by the insert, giving a "
-            f"{construct.length:,} bp recombinant plasmid. Because the two "
-            f"enzymes leave incompatible ends, the insert can ligate in only "
-            f"one orientation.")
-    construction = (
-        "Proposed, not performed. The coding sequence is amplified from a "
-        "suitable template with the designed primers and a high-fidelity "
-        "polymerase. The amplicon and the vector are digested with the "
-        "selected enzymes, the digested vector is dephosphorylated to "
-        "suppress self-ligation, both fragments are purified, and the insert "
-        "is ligated into the prepared backbone with T4 DNA ligase."
-    )
+            f"{construct.length:,} bp recombinant plasmid."
+            + ("" if is_overlap else
+               " Because the two enzymes leave incompatible ends, the insert "
+               "can ligate in only one orientation."))
+    if is_overlap:
+        construction = (
+            "Proposed, not performed. The coding sequence is amplified with a "
+            "high-fidelity polymerase using primers carrying vector-homology "
+            "tails. The vector is linearized at the insertion junction, "
+            "DpnI-treated if PCR-linearized, and the purified insert and vector "
+            f"are joined via {req.overlap_engine.upper()} assembly."
+        )
+    else:
+        construction = (
+            "Proposed, not performed. The coding sequence is amplified from a "
+            "suitable template with the designed primers and a high-fidelity "
+            "polymerase. The amplicon and the vector are digested with the "
+            "selected enzymes, the digested vector is dephosphorylated to "
+            "suppress self-ligation, both fragments are purified, and the insert "
+            "is ligated into the prepared backbone with T4 DNA ligase."
+        )
     amplification = (
         f"Proposed, not performed. The ligation is transformed into "
         f"{req.cloning_host} for propagation, selecting on the antibiotic "
@@ -627,9 +751,10 @@ def _narrative(req, rec, organism, cds, span, protein, ref_protein, chosen,
         "design.",
         "Restriction-site analysis uses the Biopython/REBASE catalogue, which "
         "is not guaranteed identical to any supplier's current database.",
-        "Cleavage efficiency close to a fragment end is not modelled: no "
-        "machine-readable source for it was available, so the leader-base "
-        "length is a user input and not a validated recommendation.",
+        "5' flanking leader lengths are checked against a curated vendor "
+        "cleavage-near-end table (with a conservative 6 nt fallback for "
+        "unlisted enzymes); confirm exact reaction conditions against "
+        "supplier data.",
         "Double-digest buffer compatibility and star activity are not "
         "modelled; confirm reaction conditions against supplier data.",
         "Primer specificity was not checked against a genome or transcriptome; "

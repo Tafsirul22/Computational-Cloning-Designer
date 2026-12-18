@@ -55,9 +55,55 @@ def fetch_genbank(accession: str, cache_dir: Path,
     return path, provenance_for(path, accession, url)
 
 
+_EXT_FORMAT = {
+    ".gb": "genbank",
+    ".gbk": "genbank",
+    ".gbff": "genbank",
+    ".genbank": "genbank",
+    ".dna": "snapgene",
+    ".embl": "embl",
+    ".emb": "embl",
+    ".fa": "fasta",
+    ".fasta": "fasta",
+    ".fna": "fasta",
+    ".fas": "fasta",
+    ".xdna": "xdna",
+    ".gck": "gck",
+}
+
+
+def detect_format(path: Path) -> str:
+    """Infer a Biopython SeqIO format from extension, falling back to content sniffing."""
+    fmt = _EXT_FORMAT.get(path.suffix.lower())
+    if fmt:
+        return fmt
+    head = path.read_bytes()[:64]
+    if head.startswith(b"\t") and b"SnapGene" in head:
+        return "snapgene"
+    text_head = head.decode("ascii", errors="ignore").lstrip()
+    if text_head.startswith("LOCUS"):
+        return "genbank"
+    if text_head.startswith(">"):
+        return "fasta"
+    if text_head.startswith("ID   "):
+        return "embl"
+    return "genbank"
+
+
+def read_sequence(path: Path):
+    """Read a sequence record from GenBank, SnapGene (.dna), FASTA, EMBL, xdna, or gck."""
+    fmt = detect_format(path)
+    rec = SeqIO.read(path, fmt)
+    if not rec.id or rec.id in ("<unknown id>", "."):
+        rec.id = path.stem
+    if fmt == "snapgene" and "topology" not in rec.annotations:
+        rec.annotations["topology"] = "circular"
+    return rec
+
+
 def provenance_for(path: Path, identifier: str, url: str = "",
                    source: str = "NCBI Nucleotide") -> Provenance:
-    rec = SeqIO.read(path, "genbank")
+    rec = read_sequence(path)
     seq = str(rec.seq).upper()
     return Provenance(
         identifier=rec.id or identifier,
@@ -71,12 +117,20 @@ def provenance_for(path: Path, identifier: str, url: str = "",
     )
 
 
+def _looks_like_path(value: str) -> bool:
+    p = Path(value)
+    return p.suffix.lower() in _EXT_FORMAT or "/" in value or "\\" in value
+
+
 def load_or_fetch(accession_or_path: str, cache_dir: Path,
                   api_key: str = "") -> tuple[object, Provenance]:
-    """Accept either a local GenBank path or an accession to retrieve."""
+    """Accept a local sequence file (.gb, .dna, .fasta, .embl, ...) or an NCBI accession."""
     p = Path(accession_or_path)
     if p.exists():
-        return SeqIO.read(p, "genbank"), provenance_for(
-            p, p.stem, url="", source="user-supplied file")
+        fmt = detect_format(p)
+        return read_sequence(p), provenance_for(
+            p, p.stem, url="", source=f"user-supplied {fmt} file")
+    if _looks_like_path(accession_or_path):
+        raise FileNotFoundError(f"Sequence file not found: {accession_or_path}")
     path, prov = fetch_genbank(accession_or_path, cache_dir, api_key)
-    return SeqIO.read(path, "genbank"), prov
+    return read_sequence(path), prov
