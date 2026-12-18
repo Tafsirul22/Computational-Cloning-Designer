@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import shutil
 import subprocess
@@ -15,7 +16,12 @@ RELEASE_DIR = ROOT / "release"
 VERSION = "0.2.0"
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Build standalone CloningDesigner distribution.")
+    ap.add_argument("--harden", action="store_true",
+                    help="Run Counter-REA hardening (npx bla-agents harden) on the built dist folder.")
+    args = ap.parse_args(argv)
+
     print("Building CloningDesigner with PyInstaller...")
     cmd = [
         sys.executable, "-m", "PyInstaller",
@@ -29,6 +35,14 @@ def main() -> int:
     exe = DIST_DIR / "CloningDesigner.exe"
     if not exe.exists():
         raise FileNotFoundError(f"Expected executable not found: {exe}")
+
+    if args.harden:
+        print("Running BLA Counter-REA hardening on dist/CloningDesigner...")
+        subprocess.run(
+            ["npx", "-y", "bla-agents@3.10.14", "harden", str(DIST_DIR)],
+            cwd=str(ROOT),
+            check=True,
+        )
 
     RELEASE_DIR.mkdir(parents=True, exist_ok=True)
     zip_base = RELEASE_DIR / f"CloningDesigner-v{VERSION}-win64"

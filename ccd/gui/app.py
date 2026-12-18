@@ -775,7 +775,9 @@ class CloningDesignerWindow(QMainWindow):
     def _set_pixmap(self, label: QLabel, path: Path | None, max_w: int, max_h: int) -> None:
         if path and Path(path).exists():
             pm = QPixmap(str(path))
-            label.setPixmap(pm.scaled(max_w, max_h, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            avail_w = max(label.width() - 12, 220)
+            target_w = min(max_w, avail_w)
+            label.setPixmap(pm.scaled(target_w, max_h, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         else:
             label.setText("Not available")
 
@@ -784,8 +786,8 @@ class CloningDesignerWindow(QMainWindow):
         ctx = res.get("context", {})
         tables = ctx.get("tables", {})
 
-        self._set_pixmap(self.lbl_fig_before, figs.get("vector_before"), 340, 290)
-        self._set_pixmap(self.lbl_fig_after, figs.get("vector_after"), 340, 290)
+        self._set_pixmap(self.lbl_fig_before, figs.get("vector_before"), 240, 240)
+        self._set_pixmap(self.lbl_fig_after, figs.get("vector_after"), 240, 240)
         self._set_pixmap(self.lbl_fig_enzymes, figs.get("enzyme_scores"), 760, 240)
         self._set_pixmap(self.lbl_fig_primers, figs.get("primer_map"), 760, 200)
         self._set_pixmap(self.lbl_fig_cassette, figs.get("cassette"), 760, 240)

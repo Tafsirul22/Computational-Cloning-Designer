@@ -211,8 +211,8 @@ QHeaderView::section {{
     border-bottom: 1px solid {PALETTE['border']};
 }}
 
-QScrollArea {{
+QScrollArea, QScrollArea > QWidget > QWidget {{
     border: none;
-    background: transparent;
+    background-color: #FFFFFF;
 }}
 """
