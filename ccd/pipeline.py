@@ -35,6 +35,7 @@ def _cds_from(record, span):
 
 def _protected(record) -> list[tuple[str, int, int, str]]:
     out = []
+    has_rbs_feat = False
     for f in record.features:
         if f.type in ("source", "gene"):
             continue
@@ -42,17 +43,75 @@ def _protected(record) -> list[tuple[str, int, int, str]]:
                     ("label", "note", "gene", "product")
                     if f.qualifiers.get(k)), "")
         if not raw:
-            continue
+            if f.type == "RBS":
+                raw = "RBS"
+            else:
+                continue
+        cls = feature_class(raw, f.type)
+        if f.type == "RBS" or raw.upper() == "RBS":
+            has_rbs_feat = True
         out.append((short_label(raw), int(f.location.start) + 1,
-                    int(f.location.end), feature_class(raw, f.type)))
+                    int(f.location.end), cls))
     # The RBS is often unannotated; find it from sequence so H5 can protect it.
-    seq = str(record.seq).upper()
-    for motif in ("AAGGAGATATA", "AAGGAG", "AGGAGG"):
-        i = seq.find(motif)
-        if i >= 0:
-            out.append(("RBS", i + 1, i + len(motif), "regulatory"))
-            break
+    if not has_rbs_feat:
+        seq = str(record.seq).upper()
+        for motif in ("AAGGAGATATA", "AAGGAG", "AGGAGG"):
+            i = seq.find(motif)
+            if i >= 0:
+                out.append(("RBS", i + 1, i + len(motif), "regulatory"))
+                break
     return out
+
+
+def _detect_unannotated_insert(
+    seq: str, protected: list[tuple[str, int, int, str]],
+    window: tuple[int, int] | None, *, min_bp: int = 150
+) -> tuple[str, int, int, str] | None:
+    """Detect an unannotated coding insert inside the expression cassette.
+
+    SnapGene exports often omit a feature for the cloned insert (e.g.
+    Addgene #42634). When no annotated 'insert' lies inside the cassette
+    window, find the longest ATG->stop ORF starting after the RBS (and ending
+    before any downstream tag/terminator) so H7 and overlap replacement cannot
+    silently leave the old insert behind.
+    """
+    if not window:
+        return None
+    w0, w1 = window
+    if any(cls == "insert" and w0 <= s and e <= w1 for _, s, e, cls in protected):
+        return None
+    # Start scanning after the annotated RBS if present.
+    scan_start = w0
+    rbs_ends = [e for nm, s, e, cls in protected
+                if cls == "regulatory" and "RBS" in nm.upper() and w0 <= s <= w1]
+    if rbs_ends:
+        scan_start = max(scan_start, max(rbs_ends) + 1)
+    # Stop before any downstream tag (e.g. optional C-terminal 6xHis).
+    scan_end = w1
+    tag_starts = [s for _, s, e, cls in protected
+                  if cls == "tag" and scan_start < s <= w1]
+    if tag_starts:
+        scan_end = min(tag_starts) - 1
+    stops = {"TAA", "TAG", "TGA"}
+    best: tuple[int, int] | None = None
+    i = scan_start - 1
+    end0 = min(len(seq), scan_end)
+    while i <= end0 - 3:
+        if seq[i:i + 3] == "ATG":
+            j = i + 3
+            while j <= end0 - 3:
+                if seq[j:j + 3] in stops:
+                    span_len = (j + 3) - i
+                    if span_len >= min_bp:
+                        cand = (i + 1, j + 3)
+                        if best is None or span_len > (best[1] - best[0] + 1):
+                            best = cand
+                    break
+                j += 3
+        i += 1
+    if best is None:
+        return None
+    return ("unannotated insert (ORF)", best[0], best[1], "insert")
 
 
 def _cassette_window(record) -> tuple[int, int] | None:
@@ -198,9 +257,31 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     pairs: list = []
     facts: dict = {}
     window = _cassette_window(vec) if vec else None
+    replaced_insert_seq = ""
+    replaced_insert_span: tuple[int, int] | None = None
     if window:
         progress(f"        expression cassette inferred: "
                  f"{window[0]:,}–{window[1]:,}")
+    if vseq and window:
+        existing_ins = [
+            (nm, s, e) for nm, s, e, cls in protected
+            if cls == "insert" and window[0] <= s and e <= window[1]
+        ]
+        if not existing_ins:
+            auto_ins = _detect_unannotated_insert(vseq, protected, window)
+            if auto_ins is not None:
+                protected.append(auto_ins)
+                existing_ins = [(auto_ins[0], auto_ins[1], auto_ins[2])]
+                progress(
+                    f"        unannotated insert detected in cassette: "
+                    f"{auto_ins[1]:,}–{auto_ins[2]:,} "
+                    f"({auto_ins[2] - auto_ins[1] + 1:,} bp)"
+                )
+        if existing_ins:
+            _, is0, ie0 = existing_ins[0]
+            replaced_insert_span = (is0, ie0)
+            if ie0 - is0 + 1 >= 60:
+                replaced_insert_seq = vseq[is0 - 1:ie0]
     if vseq:
         pairs, facts = enzymes.rank_pairs(
             cds, vseq, protected=protected, vector_len=len(vseq),
@@ -273,9 +354,20 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                 ins_pt = assemble.cut_position(chosen.upstream, vseq) - 1
                 res_at = res_at or assemble.cut_position(chosen.downstream, vseq)
             else:
-                orf0_guess = _orf_start(vseq)
-                ins_pt = (orf0_guess + 2) if orf0_guess else (window[0] if window else 1)
-                res_at = res_at or (ins_pt + 1)
+                # If the cassette already holds an annotated insert, default to
+                # replacing that insert cleanly rather than leaving it behind.
+                existing_ins = [
+                    (s, e) for _, s, e, cls in protected
+                    if cls == "insert" and (not window or (window[0] <= s and e <= window[1]))
+                ]
+                if existing_ins:
+                    s0, e0 = existing_ins[0]
+                    ins_pt = s0 - 1
+                    res_at = res_at or (e0 + 1)
+                else:
+                    orf0_guess = _orf_start(vseq)
+                    ins_pt = (orf0_guess + 2) if orf0_guess else (window[0] if window else 1)
+                    res_at = res_at or (ins_pt + 1)
         elif res_at is None:
             res_at = ins_pt + 1
 
@@ -354,6 +446,15 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             if overlap_design:
                 for chk in overlap_design.checks:
                     construct.add(f"overlap: {chk.name}", chk.status, chk.detail)
+            if replaced_insert_seq and replaced_insert_span:
+                still_present = (replaced_insert_seq in construct.sequence)
+                construct.add(
+                    "prior insert removed",
+                    "FAIL" if still_present else "PASS",
+                    f"prior insert {replaced_insert_span[0]:,}–{replaced_insert_span[1]:,} "
+                    f"({len(replaced_insert_seq):,} bp) is "
+                    + ("STILL PRESENT in final construct" if still_present
+                       else "absent from final construct"))
             check_rows = [{"check": a, "result": b, "detail": c}
                           for a, b, c in construct.checks]
             package.write_fasta(
