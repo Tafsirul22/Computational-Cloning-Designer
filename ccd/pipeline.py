@@ -156,6 +156,40 @@ def _orf_start(vector: str) -> int | None:
     return None
 
 
+
+def _restore_segments(vseq: str, protected: list, window, chosen, facts,
+                      budget: int) -> tuple[str, str]:
+    """Vector context each primer tail must rebuild, top-strand orientation.
+
+    The digest takes out everything between the two cuts, which is the old
+    insert plus whatever sits between it and each recognition site -- often
+    the ribosome binding site and its spacer. Copying those flanks onto the
+    tails makes the ligated construct read exactly as the parent vector did.
+    Returns ("", "") when restoration is off, unnecessary, or too long to put
+    on a primer.
+    """
+    if not (budget > 0 and vseq and chosen and window and facts):
+        return "", ""
+    w0, w1 = window
+    ins = next(((s, e) for nm, s, e, cls in protected
+                if cls == "insert" and w0 <= s and e <= w1), None)
+    if ins is None:
+        return "", ""
+    up_f, dn_f = facts.get(chosen.upstream), facts.get(chosen.downstream)
+    if not (up_f and dn_f and up_f.vector_sites and dn_f.vector_sites):
+        return "", ""
+    _, up_end = enzymes.recognition_span(
+        chosen.upstream, up_f.vector_sites[0], up_f.site)
+    dn_start, _ = enzymes.recognition_span(
+        chosen.downstream, dn_f.vector_sites[0], dn_f.site)
+    ins_s, ins_e = ins
+    up_seg = vseq[up_end:ins_s - 1] if ins_s - 1 > up_end else ""
+    dn_seg = vseq[ins_e:dn_start - 1] if dn_start - 1 > ins_e else ""
+    if len(up_seg) > budget or len(dn_seg) > budget:
+        return "", ""
+    return up_seg, dn_seg
+
+
 def _leader_peptide(vector: str, cut: int, back: int = 66) -> str:
     """Translate the vector leader that runs into the insertion point, in the
     frame that reaches it without a stop."""
@@ -289,7 +323,9 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             addgene_only=req.restrict_to_addgene_open,
             window=window,
             require_directional=req.directional,
-            tag_frame_ok=req.want_n_terminal_tag)
+            tag_frame_ok=req.want_n_terminal_tag,
+            restore_budget=(req.max_restore_nt
+                            if req.restore_removed_features else 0))
 
     requested_pair = (f"{req.forward_enzyme} + {req.reverse_enzyme}"
                       if req.forward_enzyme and req.reverse_enzyme else "")
@@ -350,24 +386,26 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     res_at = req.resume_at
     if is_overlap and vseq:
         if ins_pt is None:
-            if chosen and chosen.passed:
+            # If the cassette already holds an insert, replace exactly that.
+            # Overlap assembly does not cut with enzymes, so the boundaries of
+            # a restriction pair are the wrong guide here: following them would
+            # excise the vector context either side of the insert as well, and
+            # that context is kept when the arms land on the insert itself.
+            existing_ins = [
+                (s, e) for _, s, e, cls in protected
+                if cls == "insert" and (not window or (window[0] <= s and e <= window[1]))
+            ]
+            if existing_ins:
+                s0, e0 = existing_ins[0]
+                ins_pt = s0 - 1
+                res_at = res_at or (e0 + 1)
+            elif chosen and chosen.passed:
                 ins_pt = assemble.cut_position(chosen.upstream, vseq) - 1
                 res_at = res_at or assemble.cut_position(chosen.downstream, vseq)
             else:
-                # If the cassette already holds an annotated insert, default to
-                # replacing that insert cleanly rather than leaving it behind.
-                existing_ins = [
-                    (s, e) for _, s, e, cls in protected
-                    if cls == "insert" and (not window or (window[0] <= s and e <= window[1]))
-                ]
-                if existing_ins:
-                    s0, e0 = existing_ins[0]
-                    ins_pt = s0 - 1
-                    res_at = res_at or (e0 + 1)
-                else:
-                    orf0_guess = _orf_start(vseq)
-                    ins_pt = (orf0_guess + 2) if orf0_guess else (window[0] if window else 1)
-                    res_at = res_at or (ins_pt + 1)
+                orf0_guess = _orf_start(vseq)
+                ins_pt = (orf0_guess + 2) if orf0_guess else (window[0] if window else 1)
+                res_at = res_at or (ins_pt + 1)
         elif res_at is None:
             res_at = ins_pt + 1
 
@@ -383,6 +421,12 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         raw_ldr = req.leader_bases if req.leader_bases and req.leader_bases.lower() != "auto" else "ACGACT"
         up_leader, dn_leader = raw_ldr.upper(), raw_ldr.upper()
         up_ldr_warn, dn_ldr_warn = [], []
+
+    up_restore, dn_restore = ("", "")
+    if not is_overlap:
+        up_restore, dn_restore = _restore_segments(
+            vseq, protected, window, chosen, facts,
+            req.max_restore_nt if req.restore_removed_features else 0)
 
     fwd = primers.design_candidates(cds, direction="forward",
                                     n=req.primer_candidates)
@@ -407,11 +451,16 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             req.overlap_engine, insert_seq, up_arm, dn_arm, hom)
     else:
         for p in fwd:
-            primers.add_cloning_tail(p, site=up_site, leader=up_leader)
+            primers.add_cloning_tail(p, site=up_site, leader=up_leader,
+                                     restore=up_restore)
             p.warnings.extend(w for w in up_ldr_warn if w not in p.warnings)
         for p in rev:
-            primers.add_cloning_tail(p, site=str(Seq(dn_site).reverse_complement())
-                                     if dn_site else "", leader=dn_leader)
+            primers.add_cloning_tail(
+                p,
+                site=str(Seq(dn_site).reverse_complement()) if dn_site else "",
+                leader=dn_leader,
+                restore=str(Seq(dn_restore).reverse_complement())
+                if dn_restore else "")
             p.warnings.extend(w for w in dn_ldr_warn if w not in p.warnings)
 
     primer_rows = [p.row() for p in fwd + rev]
@@ -466,7 +515,9 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         try:
             fragment, amplicon = assemble.prepare_insert_fragment(
                 insert_seq, chosen.upstream, chosen.downstream,
-                up_leader, downstream_leader=dn_leader)
+                up_leader, downstream_leader=dn_leader,
+                upstream_restore=up_restore,
+                downstream_restore=dn_restore)
             package.write_fasta(
                 out / "sequences" / "tailed_amplicon.fasta",
                 f"{req.gene_symbol}_amplicon_with_cloning_tails", amplicon)
@@ -478,6 +529,16 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                 chosen.upstream, vseq))
             down = _downstream_peptide(vseq, assemble.cut_position(
                 chosen.downstream, vseq))
+            # The fragment ends with rebuilt vector context plus the part of
+            # the downstream site that ligation regenerates; neither is coding.
+            from Bio.Restriction import Restriction as _R
+            _dn_enz = getattr(_R, chosen.downstream, None)
+            _up_enz = getattr(_R, chosen.upstream, None)
+            trailing = len(dn_restore) + ((getattr(_dn_enz, "fst5", 0) or 0)
+                                          if dn_restore else 0)
+            leading = len(up_restore) + ((len(up_site)
+                                          - (getattr(_up_enz, "fst5", 0) or 0))
+                                         if up_restore else 0)
             assemble.validate(construct, insert=fragment, vector=vseq,
                               expect_n_tag=req.want_n_terminal_tag,
                               expect_c_tag=req.want_c_terminal_tag,
@@ -486,7 +547,27 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                               orf_start=_orf_start(vseq),
                               insert_peptide=str(Seq(
                                   insert_seq[:len(insert_seq)//3*3]
-                              ).translate()).rstrip("*"))
+                              ).translate()).rstrip("*"),
+                              leading_noncoding=leading,
+                              trailing_noncoding=trailing)
+            # Rebuilding context changes what the primer is, so it is stated
+            # as a check rather than done quietly: the reader has to know the
+            # tail carries vector sequence, not just a site.
+            if up_restore or dn_restore:
+                names = ", ".join(chosen.restored_features) or "vector context"
+                parts = []
+                if up_restore:
+                    parts.append(f"{len(up_restore)} nt on the forward tail")
+                if dn_restore:
+                    parts.append(f"{len(dn_restore)} nt on the reverse tail")
+                construct.add(
+                    "vector context rebuilt on the primer tails",
+                    "FLAG",
+                    f"the digest removes {names}; restored verbatim as "
+                    + " and ".join(parts)
+                    + ". Verify the rebuilt span against the parent vector "
+                      "before ordering.")
+
             f_min, f_note = enzymes.min_flanking_bases(chosen.upstream)
             r_min, r_note = enzymes.min_flanking_bases(chosen.downstream)
             construct.add(

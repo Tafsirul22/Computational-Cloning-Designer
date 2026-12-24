@@ -99,6 +99,11 @@ class PairResult:
     subscores: dict[str, float] = field(default_factory=dict)
     excised: tuple[int, int] | None = None
     damaged_features: list[str] = field(default_factory=list)
+    # Features the digest removes but that the primer tails rebuild verbatim,
+    # with the span each tail has to carry.
+    restored_features: list[str] = field(default_factory=list)
+    restore_upstream_nt: int = 0
+    restore_downstream_nt: int = 0
 
     @property
     def pair(self) -> str:
@@ -173,13 +178,47 @@ def _span_between(a: int, b: int, length: int) -> tuple[int, int]:
     return (lo, hi) if inner <= length - inner else (hi, lo + length)
 
 
+def recognition_span(name: str, cut_pos: int, site: str) -> tuple[int, int]:
+    """1-based inclusive span of the recognition sequence in the vector.
+
+    Bio.Restriction reports the first base *after* the top-strand cut, and the
+    cut sits `fst5` bases into the recognition sequence, so the site itself
+    begins that far back.
+    """
+    enz = getattr(R, name, None)
+    offset = getattr(enz, "fst5", 0) or 0
+    start = cut_pos - offset
+    return start, start + len(site) - 1
+
+
+def _restore_gaps(up: EnzymeFacts, down: EnzymeFacts,
+                  ins_span: tuple[int, int] | None) -> tuple[int, int]:
+    """Bases between each recognition site and the insert it flanks.
+
+    These are what a digest takes out along with the old insert, and what a
+    primer tail can put back verbatim.
+    """
+    if ins_span is None or not up.vector_sites or not down.vector_sites:
+        return 0, 0
+    ins_s, ins_e = ins_span
+    _, up_end = recognition_span(up.name, up.vector_sites[0], up.site)
+    dn_start, _ = recognition_span(down.name, down.vector_sites[0], down.site)
+    return max(0, ins_s - up_end - 1), max(0, dn_start - ins_e - 1)
+
+
 def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
                   protected: list[tuple[str, int, int, str]],
                   window: tuple[int, int] | None,
                   require_directional: bool,
                   require_availability: bool,
-                  tag_frame_ok: bool) -> PairResult:
-    """protected: (name, start, end, class) over the vector."""
+                  tag_frame_ok: bool,
+                  restore_budget: int = 0) -> PairResult:
+    """protected: (name, start, end, class) over the vector.
+
+    restore_budget: how many bases of removed vector context each primer tail
+    may rebuild. 0 disables restoration, and any protected feature inside the
+    excised span then blocks the pair outright.
+    """
     reasons: list[str] = []
     sub: dict[str, float] = {}
 
@@ -204,6 +243,8 @@ def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
 
     excised = None
     damaged: list[str] = []
+    restored: list[str] = []
+    up_gap = dn_gap = 0
     if up.unique_in_vector and down.unique_in_vector:
         # A pair is ordered: `up` sits at the 5' end of the insert. Only the
         # ordering that matches the vector's own site order is buildable --
@@ -221,13 +262,36 @@ def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
         excised = _span_between(up.vector_sites[0], down.vector_sites[0],
                                 vector_len)
         lo, hi = excised
+
+        # The span the new insert occupies; context either side of it is what
+        # a primer tail can rebuild.
+        ins_span = None
+        if window:
+            w0, w1 = window
+            ins_span = next(((s, e) for nm, s, e, cls in protected
+                             if cls == "insert" and w0 <= s and e <= w1), None)
+        up_gap, dn_gap = _restore_gaps(up, down, ins_span)
+        can_restore = (restore_budget > 0 and ins_span is not None
+                       and up_gap <= restore_budget
+                       and dn_gap <= restore_budget)
+
         for nm, s, e, cls in protected:
             if cls not in PROTECTED_CLASSES:
                 continue
             s2 = s if s >= lo else s + vector_len
             e2 = e if e >= lo else e + vector_len
-            if s2 < hi and e2 > lo:
+            if not (s2 < hi and e2 > lo):
+                continue
+            # Restorable only if the feature sits wholly in the flanking
+            # context, not inside the insert being replaced: a tail can copy
+            # the context back, but it cannot resurrect a feature that
+            # overlapped the old insert.
+            if can_restore and ins_span is not None and (
+                    e < ins_span[0] or s > ins_span[1]):
+                restored.append(nm)
+            else:
                 damaged.append(nm)
+
         if damaged:
             reasons.append("digest removes protected vector feature(s): "
                            + ", ".join(sorted(set(damaged))))
@@ -275,6 +339,10 @@ def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
 
     sub["frame_and_tags"] = 1.0 if (tag_frame_ok and not damaged) else (
         0.5 if not damaged else 0.0)
+    if restored:
+        # Rebuilding context works, but a longer tail is a worse primer than
+        # one that needs no rebuilding, so an untouched pair still ranks first.
+        sub["frame_and_tags"] *= 0.9
 
     def ov(f: EnzymeFacts) -> float:
         if f.is_blunt:
@@ -294,7 +362,10 @@ def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
 
     return PairResult(up.name, down.name, round(score, 1), not reasons,
                       reasons, {k: round(v, 3) for k, v in sub.items()},
-                      excised, sorted(set(damaged)))
+                      excised, sorted(set(damaged)),
+                      restored_features=sorted(set(restored)),
+                      restore_upstream_nt=(up_gap if restored else 0),
+                      restore_downstream_nt=(dn_gap if restored else 0))
 
 
 def rank_pairs(insert: str, vector: str, *, protected, vector_len: int,
@@ -302,6 +373,7 @@ def rank_pairs(insert: str, vector: str, *, protected, vector_len: int,
                window: tuple[int, int] | None = None,
                require_directional: bool = True,
                tag_frame_ok: bool = True,
+               restore_budget: int = 0,
                max_pairs: int = 40) -> tuple[list[PairResult],
                                              dict[str, EnzymeFacts]]:
     names = candidate_enzymes(shortlist, addgene_only)
@@ -323,7 +395,8 @@ def rank_pairs(insert: str, vector: str, *, protected, vector_len: int,
                 protected=protected, window=window,
                 require_directional=require_directional,
                 require_availability=addgene_only,
-                tag_frame_ok=tag_frame_ok))
+                tag_frame_ok=tag_frame_ok,
+                restore_budget=restore_budget))
     results.sort(key=lambda r: (r.passed, r.score), reverse=True)
     # keep every passing pair, plus the best rejected ones for the table
     passing = [r for r in results if r.passed]

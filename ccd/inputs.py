@@ -42,6 +42,13 @@ class CloningRequest:
     enzyme_shortlist: tuple[str, ...] = ()
     restrict_to_addgene_open: bool = False
 
+    # When the digest would remove vector context that sits between a cut and
+    # the insert (a ribosome binding site, a spacer), rebuild it verbatim on
+    # the primer tail instead of rejecting the pair. This is the standard
+    # bench workaround; it lengthens the primer by the restored span.
+    restore_removed_features: bool = True
+    max_restore_nt: int = 60                     # per primer tail
+
     primer_candidates: int = 5
     leader_bases: str = "auto"                   # "auto" selects >= enzyme min flanking nt (G-07)
 
