@@ -1,6 +1,6 @@
 ; Inno Setup script for Computational Cloning Designer
 #define MyAppName "Computational Cloning Designer"
-#define MyAppVersion "0.2.0"
+#define MyAppVersion "0.2.1"
 #define MyAppPublisher "Tafsirul22"
 #define MyAppURL "https://github.com/Tafsirul22/Computational-Cloning-Designer"
 #define MyAppExeName "CloningDesigner.exe"

@@ -148,15 +148,19 @@ def validate(c: Construct, *, insert: str, vector: str,
         pep = str(Seq(orf[:len(orf) // 3 * 3]).translate())
         stop = pep.find("*")
         coding = pep[:stop] if stop >= 0 else pep
+        # The stop codon spans 3 bases: [stop_pos, stop_pos + 2] (1-based inclusive).
+        # An insert that retains its native stop codon ends at stop_pos + 2, so
+        # comparing stop_pos directly against insert_end falsely flags it 2 bp short.
+        stop_end = orf_start + 3 * len(coding) + 2
         spans = (orf_start <= c.insert_start
-                 and orf_start + 3 * len(coding) >= c.insert_end)
+                 and stop_end >= c.insert_end)
         if stop < 0:
             orf_verdict = "FAIL"
             orf_detail = "no stop codon reached downstream"
         elif not spans:
             orf_verdict = "FAIL"
             stop_pos = orf_start + 3 * len(coding)
-            short_bp = max(0, c.insert_end - stop_pos)
+            short_bp = max(0, c.insert_end - stop_end)
             orf_detail = (
                 f"truncated at {len(coding)} aa (stop at {stop_pos:,}, "
                 f"{short_bp:,} bp short of insert end at {c.insert_end:,})"

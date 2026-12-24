@@ -10,7 +10,7 @@ import traceback
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QThread, Signal
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtGui import QFont, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QPlainTextEdit,
     QLineEdit,
     QMainWindow,
     QMessageBox,
@@ -37,6 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from ccd import __version__, pipeline
+from ccd.agent_brief import AGENT_BRIEF
 from ccd.inputs import CloningRequest
 from ccd.gui.styles import PALETTE, QSS
 
@@ -103,15 +105,22 @@ def _make_card(title: str = "") -> tuple[QFrame, QVBoxLayout]:
 def _make_pill(text: str, status: str = "PASS") -> QLabel:
     lbl = QLabel(text)
     lbl.setAlignment(Qt.AlignCenter)
+    # A passing check is the expected case, so it stays quiet: no fill, no
+    # border. Only FLAG and FAIL are given a filled badge, which is what makes
+    # one bad row findable in a list of twenty good ones.
     if status == "PASS":
-        bg, fg = PALETTE["pass_bg"], PALETTE["pass_fg"]
-    elif status == "FLAG":
+        lbl.setStyleSheet(
+            f"background-color: transparent; color: {PALETTE['pass_fg']}; "
+            f"font-weight: 600; padding: 3px 6px; font-size: 8.5pt;"
+        )
+        return lbl
+    if status == "FLAG":
         bg, fg = PALETTE["flag_bg"], PALETTE["flag_fg"]
     else:
         bg, fg = PALETTE["fail_bg"], PALETTE["fail_fg"]
     lbl.setStyleSheet(
         f"background-color: {bg}; color: {fg}; font-weight: 700; "
-        f"border-radius: 6px; padding: 3px 10px; font-size: 9pt;"
+        f"border-radius: 4px; padding: 3px 10px; font-size: 8.5pt;"
     )
     return lbl
 
@@ -129,14 +138,33 @@ def _populate_table(table: QTableWidget, rows: list[dict],
     table.setColumnCount(len(cols))
     table.setHorizontalHeaderLabels(hdrs)
     table.setRowCount(len(rows))
+    mono = QFont("Consolas")
+    mono.setStyleHint(QFont.Monospace)
+    mono.setPointSize(9)
+    seq_cols: set[int] = set()
     for r_idx, row in enumerate(rows):
         for c_idx, col in enumerate(cols):
             val = row.get(col, "")
-            item = QTableWidgetItem(str(val))
+            text = str(val)
+            item = QTableWidgetItem(text)
             item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+            # Nucleotide and residue strings only line up in a fixed-pitch
+            # font, and lining up is how you spot a frameshift by eye.
+            if len(text) >= 12 and set(text.upper()) <= set("ACGTUNRYKMSWBDHV|"):
+                item.setFont(mono)
+                seq_cols.add(c_idx)
             table.setItem(r_idx, c_idx, item)
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-    table.horizontalHeader().setStretchLastSection(True)
+    header = table.horizontalHeader()
+    header.setSectionResizeMode(QHeaderView.ResizeToContents)
+    # Hand the slack to the sequence column, whose width is bounded, rather
+    # than to the last column (often a two-digit number). Columns holding
+    # URLs or checksums are left alone: they are long enough that stretching
+    # them only pushes later columns out of view.
+    if seq_cols:
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(max(seq_cols), QHeaderView.Stretch)
+    else:
+        header.setStretchLastSection(True)
 
 
 class CloningDesignerWindow(QMainWindow):
@@ -270,7 +298,7 @@ class CloningDesignerWindow(QMainWindow):
 
     def _build_setup_panel(self) -> QFrame:
         card, lay = _make_card("Project Setup")
-        card.setFixedWidth(310)
+        card.setFixedWidth(348)
 
         inner = QWidget()
         form = QVBoxLayout(inner)
@@ -323,7 +351,7 @@ class CloningDesignerWindow(QMainWindow):
         self.ed_vector = QLineEdit()
         self.ed_vector.setPlaceholderText(".dna, .gb, .fasta, or accession")
         btn_browse_vec = QPushButton("...")
-        btn_browse_vec.setFixedWidth(36)
+        btn_browse_vec.setFixedWidth(40)
         btn_browse_vec.setToolTip("Browse vector file (.dna, .gb, .gbk, .fasta, .embl)")
         btn_browse_vec.clicked.connect(self._browse_vector)
         vec_row.addWidget(self.ed_vector, 1)
@@ -413,6 +441,7 @@ class CloningDesignerWindow(QMainWindow):
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(inner)
         lay.addWidget(scroll, 1)
         return card
@@ -437,7 +466,7 @@ class CloningDesignerWindow(QMainWindow):
         b_hdr.setProperty("subHeader", True)
         self.lbl_fig_before = QLabel("Run a design to render plasmid map.")
         self.lbl_fig_before.setAlignment(Qt.AlignCenter)
-        self.lbl_fig_before.setMinimumSize(210, 210)
+        self.lbl_fig_before.setMinimumSize(260, 300)
         b_lay.addWidget(b_hdr)
         b_lay.addWidget(self.lbl_fig_before, 1)
 
@@ -449,14 +478,14 @@ class CloningDesignerWindow(QMainWindow):
         a_hdr.setProperty("subHeader", True)
         self.lbl_fig_after = QLabel("Run a design to render recombinant map.")
         self.lbl_fig_after.setAlignment(Qt.AlignCenter)
-        self.lbl_fig_after.setMinimumSize(210, 210)
+        self.lbl_fig_after.setMinimumSize(260, 300)
         a_lay.addWidget(a_hdr)
         a_lay.addWidget(self.lbl_fig_after, 1)
 
         # Design Summary subcard
         c_sum = QFrame()
         c_sum.setProperty("subcard", True)
-        c_sum.setFixedWidth(210)
+        c_sum.setFixedWidth(236)
         s_lay = QVBoxLayout(c_sum)
         s_lay.setSpacing(8)
         s_hdr = QLabel("Design Summary")
@@ -522,7 +551,7 @@ class CloningDesignerWindow(QMainWindow):
         inner.setSpacing(8)
         self.lbl_fig_enzymes = QLabel("No enzyme chart generated yet.")
         self.lbl_fig_enzymes.setAlignment(Qt.AlignCenter)
-        self.lbl_fig_enzymes.setMinimumHeight(210)
+        self.lbl_fig_enzymes.setMinimumHeight(300)
         self.tbl_enzymes = QTableWidget()
         inner.addWidget(self.lbl_fig_enzymes)
         inner.addWidget(self.tbl_enzymes, 1)
@@ -536,7 +565,7 @@ class CloningDesignerWindow(QMainWindow):
         inner.setSpacing(8)
         self.lbl_fig_primers = QLabel("No primer map generated yet.")
         self.lbl_fig_primers.setAlignment(Qt.AlignCenter)
-        self.lbl_fig_primers.setMinimumHeight(180)
+        self.lbl_fig_primers.setMinimumHeight(260)
         self.tbl_final_primers = QTableWidget()
         self.tbl_primer_pairs = QTableWidget()
         inner.addWidget(self.lbl_fig_primers)
@@ -554,7 +583,7 @@ class CloningDesignerWindow(QMainWindow):
         inner.setSpacing(8)
         self.lbl_fig_cassette = QLabel("No cassette map generated yet.")
         self.lbl_fig_cassette.setAlignment(Qt.AlignCenter)
-        self.lbl_fig_cassette.setMinimumHeight(210)
+        self.lbl_fig_cassette.setMinimumHeight(300)
         self.tbl_construct_checks = QTableWidget()
         inner.addWidget(self.lbl_fig_cassette)
         inner.addWidget(self.tbl_construct_checks, 1)
@@ -575,6 +604,11 @@ class CloningDesignerWindow(QMainWindow):
         return card
 
     def _build_reports_page(self) -> QWidget:
+        page = QWidget()
+        page_lay = QVBoxLayout(page)
+        page_lay.setContentsMargins(0, 0, 0, 0)
+        page_lay.setSpacing(12)
+
         card, lay = _make_card("Generated Package, Report & Data Provenance")
         inner = QVBoxLayout()
         inner.setContentsMargins(12, 4, 12, 6)
@@ -595,7 +629,54 @@ class CloningDesignerWindow(QMainWindow):
         btn_row.addWidget(b2)
         inner.addLayout(btn_row)
         lay.addLayout(inner, 1)
+        page_lay.addWidget(card, 1)
+        page_lay.addWidget(self._build_agent_brief_card())
+        return page
+
+    def _build_agent_brief_card(self) -> QFrame:
+        card, lay = _make_card("Using this app with an AI agent")
+        inner = QVBoxLayout()
+        inner.setContentsMargins(12, 4, 12, 6)
+        inner.setSpacing(8)
+
+        blurb = QLabel(
+            "Copy this and paste it to your AI assistant. It explains what this "
+            "app expects, how to read its output, and the mistakes it cannot "
+            "catch for you \u2014 so the assistant can help you use it properly."
+        )
+        blurb.setWordWrap(True)
+        blurb.setStyleSheet(f"color: {PALETTE['muted']};")
+        inner.addWidget(blurb)
+
+        self.txt_agent_brief = QPlainTextEdit()
+        self.txt_agent_brief.setPlainText(AGENT_BRIEF)
+        self.txt_agent_brief.setReadOnly(True)
+        self.txt_agent_brief.setFixedHeight(190)
+        mono = QFont("Consolas")
+        mono.setStyleHint(QFont.Monospace)
+        mono.setPointSize(9)
+        self.txt_agent_brief.setFont(mono)
+        self.txt_agent_brief.setLineWrapMode(QPlainTextEdit.NoWrap)
+        inner.addWidget(self.txt_agent_brief)
+
+        row = QHBoxLayout()
+        self.lbl_copy_hint = QLabel("")
+        self.lbl_copy_hint.setStyleSheet(
+            f"color: {PALETTE['pass_fg']}; font-weight: 600;")
+        row.addWidget(self.lbl_copy_hint)
+        row.addStretch()
+        btn_copy = QPushButton("Copy for your AI agent")
+        btn_copy.setObjectName("IconSearchBtn")
+        btn_copy.clicked.connect(self._copy_agent_brief)
+        row.addWidget(btn_copy)
+        inner.addLayout(row)
+
+        lay.addLayout(inner)
         return card
+
+    def _copy_agent_brief(self) -> None:
+        QApplication.clipboard().setText(AGENT_BRIEF)
+        self.lbl_copy_hint.setText("Copied \u2014 paste it to your assistant.")
 
     # ------------------------------------------------------------------
     # Actions & Event Handlers
@@ -776,21 +857,32 @@ class CloningDesignerWindow(QMainWindow):
         if path and Path(path).exists():
             pm = QPixmap(str(path))
             avail_w = max(label.width() - 12, 220)
+            avail_h = max(label.height() - 12, 180)
             target_w = min(max_w, avail_w)
-            label.setPixmap(pm.scaled(target_w, max_h, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            target_h = min(max_h, avail_h) if label.height() > 1 else max_h
+            label.setPixmap(
+                pm.scaled(target_w, target_h, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            )
+            # The maps are the point of the app, and a thumbnail is not
+            # readable: clicking one opens the full-resolution PNG.
+            label.setCursor(Qt.PointingHandCursor)
+            label.setToolTip("Click to open the full-size figure")
+            label.mousePressEvent = lambda _e, p=Path(path): self._open_path(p)
         else:
             label.setText("Not available")
+            label.setCursor(Qt.ArrowCursor)
+            label.setToolTip("")
 
     def _populate_results(self, res: dict) -> None:
         figs = res.get("figures", {})
         ctx = res.get("context", {})
         tables = ctx.get("tables", {})
 
-        self._set_pixmap(self.lbl_fig_before, figs.get("vector_before"), 240, 240)
-        self._set_pixmap(self.lbl_fig_after, figs.get("vector_after"), 240, 240)
-        self._set_pixmap(self.lbl_fig_enzymes, figs.get("enzyme_scores"), 760, 240)
-        self._set_pixmap(self.lbl_fig_primers, figs.get("primer_map"), 760, 200)
-        self._set_pixmap(self.lbl_fig_cassette, figs.get("cassette"), 760, 240)
+        self._set_pixmap(self.lbl_fig_before, figs.get("vector_before"), 460, 460)
+        self._set_pixmap(self.lbl_fig_after, figs.get("vector_after"), 460, 460)
+        self._set_pixmap(self.lbl_fig_enzymes, figs.get("enzyme_scores"), 1200, 420)
+        self._set_pixmap(self.lbl_fig_primers, figs.get("primer_map"), 1200, 360)
+        self._set_pixmap(self.lbl_fig_cassette, figs.get("cassette"), 1200, 420)
 
         pair_txt = res.get("chosen_pair") or "None"
         verdict = "ACCEPTED" if res.get("chosen_passed") else "REJECTED"

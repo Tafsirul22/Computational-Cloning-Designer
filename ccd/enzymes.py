@@ -17,6 +17,10 @@ Hard filters (any failure rejects the pair outright)
       (promoter, operator, RBS, origin, selectable marker) -- the rule that
       catches the BTE401 XbaI case, where the digest removes the RBS
   H6  both enzymes are available from the chosen supplier set
+  H7  when the vector carries an existing annotated insert inside the
+      insertion window, neither cut may land strictly inside it (leaving a
+      partial coding fragment) and the digest must excise it rather than
+      leaving it intact upstream of the new insert
 
 Weighted score, 0-100
 
@@ -235,6 +239,28 @@ def evaluate_pair(up: EnzymeFacts, down: EnzymeFacts, *, vector_len: int,
                     reasons.append(
                         f"{f.name} site at {p:,} lies outside the declared "
                         f"insertion window {w0:,}-{w1:,}")
+            # H7: existing insert replacement check. A cut strictly inside an
+            # existing insert leaves a partial coding fragment fused to the
+            # new insert; a pair that does not span the insert leaves the old
+            # gene (and usually its stop codon) intact in the cassette.
+            pu, pd = up.vector_sites[0], down.vector_sites[0]
+            for nm, s, e, cls in protected:
+                if cls != "insert":
+                    continue
+                if not (w0 <= s and e <= w1):
+                    continue
+                if s < pu < e:
+                    reasons.append(
+                        f"{up.name} cuts inside existing insert '{nm}' "
+                        f"({s:,}-{e:,}) at {pu:,}, leaving a partial fragment")
+                if s < pd < e:
+                    reasons.append(
+                        f"{down.name} cuts inside existing insert '{nm}' "
+                        f"({s:,}-{e:,}) at {pd:,}, leaving a partial fragment")
+                if not (lo <= s and hi >= e) and not (s < pu < e or s < pd < e):
+                    reasons.append(
+                        f"digest {lo:,}-{hi:,} does not excise existing insert "
+                        f"'{nm}' ({s:,}-{e:,})")
 
     if require_availability and (up.addgene_id is None
                                  or down.addgene_id is None):

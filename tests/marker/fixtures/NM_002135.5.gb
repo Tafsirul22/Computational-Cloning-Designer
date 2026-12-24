@@ -1,0 +1,364 @@
+LOCUS       NM_002135               2635 bp    mRNA    linear   PRI 30-APR-2025
+DEFINITION  Homo sapiens nuclear receptor subfamily 4 group A member 1 (NR4A1),
+            transcript variant 1, mRNA.
+ACCESSION   NM_002135
+VERSION     NM_002135.5
+KEYWORDS    RefSeq.
+SOURCE      Homo sapiens (human)
+  ORGANISM  Homo sapiens
+            Eukaryota; Metazoa; Chordata; Craniata; Vertebrata; Euteleostomi;
+            Mammalia; Eutheria; Euarchontoglires; Primates; Haplorrhini;
+            Catarrhini; Hominidae; Homo.
+REFERENCE   1  (bases 1 to 2635)
+  AUTHORS   Wernig-Zorc,S., Schwartz,U., Martinez-Rodriguez,P., Inalef,J.,
+            Pavicic,F., Ehrenfeld,P., Langst,G. and Maldonado,R.
+  TITLE     The Long Non-Coding RNA MALAT1 Modulates NR4A1 Expression through a
+            Downstream Regulatory Element in Specific Cancer Cell Types
+  JOURNAL   Int J Mol Sci 25 (10), 5515 (2024)
+   PUBMED   38791553
+  REMARK    GeneRIF: The Long Non-Coding RNA MALAT1 Modulates NR4A1 Expression
+            through a Downstream Regulatory Element in Specific Cancer Cell
+            Types.
+REFERENCE   2  (bases 1 to 2635)
+  AUTHORS   Chen,J., Zhang,Z., Liu,Y., Huang,L., Liu,Y., Yang,D., Bao,X.,
+            Liu,P., Ge,Y., Li,Q., Shu,X., Xu,L., Shi,Y.S., Zhu,X. and Xu,Y.
+  TITLE     Progressive reduction of nuclear receptor Nr4a1 mediates
+            age-dependent cognitive decline
+  JOURNAL   Alzheimers Dement 20 (5), 3504-3524 (2024)
+   PUBMED   38605605
+  REMARK    GeneRIF: Progressive reduction of nuclear receptor Nr4a1 mediates
+            age-dependent cognitive decline.
+REFERENCE   3  (bases 1 to 2635)
+  AUTHORS   Zhu,J., Li,J., Yang,K., Chen,Y., Wang,J., He,Y., Shen,K., Wang,K.,
+            Shi,T. and Chen,W.
+  TITLE     NR4A1 depletion inhibits colorectal cancer progression by promoting
+            necroptosis via the RIG-I-like receptor pathway
+  JOURNAL   Cancer Lett 585, 216693 (2024)
+   PUBMED   38301909
+  REMARK    GeneRIF: NR4A1 depletion inhibits colorectal cancer progression by
+            promoting necroptosis via the RIG-I-like receptor pathway.
+REFERENCE   4  (bases 1 to 2635)
+  AUTHORS   Jin,X., Hu,Q., Qin,M., Yin,Y. and Xia,Z.
+  TITLE     SOCS3, Transcriptionally Activated by NR4A1, Induces Apoptosis and
+            Extracellular Matrix Degradation of Vaginal Fibroblasts in Pelvic
+            Organ Prolapse
+  JOURNAL   Balkan Med J 41 (2), 105-112 (2024)
+   PUBMED   38229336
+  REMARK    GeneRIF: SOCS3, Transcriptionally Activated by NR4A1, Induces
+            Apoptosis and Extracellular Matrix Degradation of Vaginal
+            Fibroblasts in Pelvic Organ Prolapse.
+REFERENCE   5  (bases 1 to 2635)
+  AUTHORS   Jiang,N.X., Zhao,W.J., Shen,H.R., Du,D.F. and Li,X.L.
+  TITLE     Hyperinsulinemia impairs decidualization via AKT-NR4A1 signaling:
+            new insight into polycystic ovary syndrome (PCOS)-related
+            infertility
+  JOURNAL   J Ovarian Res 17 (1), 31 (2024)
+   PUBMED   38310251
+  REMARK    GeneRIF: Hyperinsulinemia impairs decidualization via AKT-NR4A1
+            signaling: new insight into polycystic ovary syndrome
+            (PCOS)-related infertility.
+REFERENCE   6  (bases 1 to 2635)
+  AUTHORS   Uemura,H., Mizokami,A. and Chang,C.
+  TITLE     Identification of a new enhancer in the promoter region of human
+            TR3 orphan receptor gene. A member of steroid receptor superfamily
+  JOURNAL   J Biol Chem 270 (10), 5427-5433 (1995)
+   PUBMED   7890657
+REFERENCE   7  (bases 1 to 2635)
+  AUTHORS   Bondy,G.P.
+  TITLE     Phorbol ester, forskolin, and serum induction of a human colon
+            nuclear hormone receptor gene related to the NUR 77/NGFI-B genes
+  JOURNAL   Cell Growth Differ 2 (4), 203-208 (1991)
+   PUBMED   1651101
+REFERENCE   8  (bases 1 to 2635)
+  AUTHORS   Nakai,A., Kartha,S., Sakurai,A., Toback,F.G. and DeGroot,L.J.
+  TITLE     A human early response gene homologous to murine nur77 and rat
+            NGFI-B, and related to the nuclear receptor superfamily
+  JOURNAL   Mol Endocrinol 4 (10), 1438-1443 (1990)
+   PUBMED   2283997
+REFERENCE   9  (bases 1 to 2635)
+  AUTHORS   Ryseck,R.P., Macdonald-Bravo,H., Mattei,M.G., Ruppert,S. and
+            Bravo,R.
+  TITLE     Structure, mapping and expression of a growth factor inducible gene
+            encoding a putative nuclear hormonal binding receptor
+  JOURNAL   EMBO J 8 (11), 3327-3335 (1989)
+   PUBMED   2555161
+REFERENCE   10 (bases 1 to 2635)
+  AUTHORS   Chang,C., Kokontis,J., Liao,S.S. and Chang,Y.
+  TITLE     Isolation and characterization of human TR3 receptor: a member of
+            steroid receptor superfamily
+  JOURNAL   J Steroid Biochem 34 (1-6), 391-395 (1989)
+   PUBMED   2626032
+COMMENT     REVIEWED REFSEQ: This record has been curated by NCBI staff. The
+            reference sequence was derived from AC025259.49 and BC016147.1.
+            
+            On Aug 13, 2020 this sequence version replaced NM_002135.4.
+            
+            Summary: This gene encodes a member of the steroid-thyroid
+            hormone-retinoid receptor superfamily. Expression is induced by
+            phytohemagglutinin in human lymphocytes and by serum stimulation of
+            arrested fibroblasts. The encoded protein acts as a nuclear
+            transcription factor. Translocation of the protein from the nucleus
+            to mitochondria induces apoptosis. Multiple transcript variants
+            encoding different isoforms have been found for this gene.
+            [provided by RefSeq, Jan 2011].
+            
+            Transcript Variant: This variant (1) differs in the 5' structure,
+            lacks a portion of the 5' coding region, and initiates translation
+            at a downstream start codon, compared to variant 4. The encoded
+            isoform (1) has a shorter N-terminus compared to isoform 3.
+            Variants 1 and 2 encode the same isoform.
+            
+            Publication Note:  This RefSeq record includes a subset of the
+            publications that are available for this gene. Please see the Gene
+            record to access additional publications.
+            
+            ##Evidence-Data-START##
+            Transcript exon combination :: BC016147.1, SRR14038194.4222054.1
+                                           [ECO:0000332]
+            RNAseq introns              :: single sample supports all introns
+                                           SAMEA1965299, SAMEA1966682
+                                           [ECO:0000348]
+            ##Evidence-Data-END##
+            COMPLETENESS: full length.
+PRIMARY     REFSEQ_SPAN         PRIMARY_IDENTIFIER PRIMARY_SPAN        COMP
+            1-15                AC025259.49        32265-32279         c
+            16-2635             BC016147.1         1-2620
+FEATURES             Location/Qualifiers
+     source          1..2635
+                     /organism="Homo sapiens"
+                     /mol_type="mRNA"
+                     /db_xref="taxon:9606"
+                     /chromosome="12"
+                     /map="12q13.13"
+     gene            1..2635
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="nuclear receptor subfamily 4 group A member 1"
+                     /db_xref="GeneID:3164"
+                     /db_xref="HGNC:HGNC:7980"
+                     /db_xref="MIM:139139"
+     exon            1..127
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     exon            128..277
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     misc_feature    277..279
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="upstream in-frame stop codon"
+     exon            278..1155
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     CDS             280..2076
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="isoform 1 is encoded by transcript variant 1;
+                     growth factor-inducible nuclear protein N10; early
+                     response protein NAK1; orphan nuclear receptor HMR; TR3
+                     orphan receptor; steroid receptor TR3; hormone receptor;
+                     nuclear hormone receptor NUR/77; ST-59; testicular
+                     receptor 3; orphan nuclear receptor TR3; nuclear receptor
+                     subfamily 4immunitygroup A member 1"
+                     /codon_start=1
+                     /product="nuclear receptor subfamily 4immunitygroup A
+                     member 1 isoform 1"
+                     /protein_id="NP_002126.2"
+                     /db_xref="CCDS:CCDS8818.1"
+                     /db_xref="GeneID:3164"
+                     /db_xref="HGNC:HGNC:7980"
+                     /db_xref="MIM:139139"
+                     /translation="MPCIQAQYGTPAPSPGPRDHLASDPLTPEFIKPTMDLASPEAAP
+                     AAPTALPSFSTFMDGYTGEFDTFLYQLPGTVQPCSSASSSASSTSSSSATSPASASFK
+                     FEDFQVYGCYPGPLSGPVDEALSSSGSDYYGSPCSAPSPSTPSFQPPQLSPWDGSFGH
+                     FSPSQTYEGLRAWTEQLPKASGPPQPPAFFSFSPPTGPSPSLAQSPLKLFPSQATHQL
+                     GEGESYSMPTAFPGLAPTSPHLEGSGILDTPVTSTKARSGAPGGSEGRCAVCGDNASC
+                     QHYGVRTCEGCKGFFKRTVQKNAKYICLANKDCPVDKRRRNRCQFCRFQKCLAVGMVK
+                     EVVRTDSLKGRRGRLPSKPKQPPDASPANLLTSLVRAHLDSGPSTAKLDYSKFQELVL
+                     PHFGKEDAGDVQQFYDLLSGSLEVIRKWAEKIPGFAELSPADQDLLLESAFLELFILR
+                     LAYRSKPGEGKLIFCSGLVLHRLQCARGFGDWIDSILAFSRSLHSLLVDVPAFACLSA
+                     LVLITDRHGLQEPRRVEELQNRIASCLKEHVAAVAGEPQPASCLSRLLGKLPELRTLC
+                     TQGLQRIFYLKLEDLVPPPPIIDKIFMDTLPF"
+     misc_feature    280..411
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+     misc_feature    670..753
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+     misc_feature    790..1677
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Required for nuclear import.
+                     /evidence=ECO:0000269|PubMed:15509776"
+     misc_feature    808..897
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+     misc_feature    940..1074
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+     misc_feature    1081..1341
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Required for binding NBRE-containing DNA.
+                     /evidence=ECO:0000250|UniProtKB:P12813"
+     misc_feature    1174..1362
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Required for the interaction with RXRA.
+                     /evidence=ECO:0000269|PubMed:17761950"
+     misc_feature    1300..1362
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Disordered. /evidence=ECO:0000256|SAM:MobiDB-lite"
+     misc_feature    1300..1302
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="Phosphoserine, by PKA.
+                     /evidence=ECO:0000250|UniProtKB:P22829; propagated from
+                     UniProtKB/Swiss-Prot (P22736.1); phosphorylation site"
+     misc_feature    1330..1332
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="Phosphoserine.
+                     /evidence=ECO:0000269|PubMed:17360704,
+                     ECO:0007744|PubMed:18669648; propagated from
+                     UniProtKB/Swiss-Prot (P22736.1); phosphorylation site"
+     misc_feature    1840..1911
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: Binds lipopolysaccharide.
+                     /evidence=ECO:0000250|UniProtKB:P12813"
+     misc_feature    2029..2064
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="propagated from UniProtKB/Swiss-Prot (P22736.1);
+                     Region: AF-2.
+                     /evidence=ECO:0000255|PROSITE-ProRule:PRU01189"
+     exon            1156..1285
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     exon            1286..1437
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     exon            1438..1640
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     exon            1641..1819
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     exon            1820..2635
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /inference="alignment:Splign:2.1.0"
+     regulatory      2610..2615
+                     /regulatory_class="polyA_signal_sequence"
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="hexamer: AATAAA"
+     regulatory      2617..2622
+                     /regulatory_class="polyA_signal_sequence"
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="hexamer: AATAGA"
+     polyA_site      2628
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="major polyA site"
+     polyA_site      2635
+                     /gene="NR4A1"
+                     /gene_synonym="GFRP1; HMR; N10; NAK-1; NGFIB; NP10; NUR77;
+                     TR3"
+                     /note="major polyA site"
+ORIGIN      
+        1 agtcccagtg gcggaggcta cgaaacttgg gggagtgcac agaagaactt cgggagcgca
+       61 cgcgggacca gggaccaggc tgagactcgg ggcgccagtc cgggcagggg cagcgggagc
+      121 cggccgggta gggtgcagcc tgaggcttgt tcagcagaac aggtgcaagc cacattgttg
+      181 ccaagacctg cctgaagccg gattctcccc actgcctcct tcaaccccgc ctcttcctcc
+      241 tcctgtggga ctgctccccc ctcctgtgag gctagataga tgccctgtat ccaagcccaa
+      301 tatgggacac cagcaccgag tccgggaccc cgtgaccacc tggcaagcga ccccctgacc
+      361 cctgagttca tcaagcccac catggacctg gccagccccg aggcagcccc cgctgccccc
+      421 actgccctgc ccagcttcag caccttcatg gacggctaca caggagagtt tgacaccttc
+      481 ctctaccagc tgccaggaac agtccagcca tgctcctcag cctcctcctc ggcctcctcc
+      541 acatcctcgt cctcagccac ctcccctgcc tctgcctcct tcaagttcga ggacttccag
+      601 gtgtacggct gctaccccgg ccccctgagc ggcccagtgg atgaggccct gtcctccagt
+      661 ggctctgact actatggcag cccctgctcg gccccgtcgc cctccacgcc cagcttccag
+      721 ccgccccagc tctctccctg ggatggctcc ttcggccact tctcgcccag ccagacttac
+      781 gaaggcctgc gggcatggac agagcagctg cccaaagcct ctgggccccc acagcctcca
+      841 gccttctttt ccttcagtcc tcccaccggc cccagcccca gcctggccca gagccccctg
+      901 aagttgttcc cctcacaggc cacccaccag ctgggggagg gagagagcta ttccatgcct
+      961 acggccttcc caggtttggc acccacttct ccacaccttg agggctcggg gatactggat
+     1021 acacccgtga cctcaaccaa ggcccggagc ggggccccag gtggaagtga aggccgctgt
+     1081 gctgtgtgtg gggacaacgc ttcatgccag cattatggtg tccgcacatg tgagggctgc
+     1141 aagggcttct tcaagcgcac agtgcagaaa aacgccaagt acatctgcct ggctaacaag
+     1201 gactgccctg tggacaagag gcggcgaaac cgctgccagt tctgccgctt ccagaagtgc
+     1261 ctggcggtgg gcatggtgaa ggaagttgtc cgaacagaca gcctgaaggg gcggcggggc
+     1321 cggctacctt caaaacccaa gcagccccca gatgcctccc ctgccaatct cctcacttcc
+     1381 ctggtccgtg cacacctgga ctcagggccc agcactgcca aactggacta ctccaagttc
+     1441 caggagctgg tgctgcccca ctttgggaag gaagatgctg gggatgtaca gcagttctac
+     1501 gacctgctct ccggttctct ggaggtcatc cgcaagtggg cggagaagat ccctggcttt
+     1561 gctgagctgt caccggctga ccaggacctg ttgctggagt cggccttcct ggagctcttc
+     1621 atcctccgcc tggcgtacag gtctaagcca ggcgagggca agctcatctt ctgctcaggc
+     1681 ctggtgctac accggctgca gtgtgcccgt ggcttcgggg actggattga cagtatcctg
+     1741 gccttctcaa ggtccctgca cagcttgctt gtcgatgtcc ctgccttcgc ctgcctctct
+     1801 gcccttgtcc tcatcaccga ccggcatggg ctgcaggagc cgcggcgggt ggaggagctg
+     1861 cagaaccgca tcgccagctg cctgaaggag cacgtggcag ctgtggcggg cgagccccag
+     1921 ccagccagct gcctgtcacg tctgttgggc aaactgcccg agctgcggac cctgtgcacc
+     1981 cagggcctgc agcgcatctt ctacctcaag ctggaggact tggtgccccc tccacccatc
+     2041 attgacaaga tcttcatgga cacgctgccc ttctgacccc tgcctgggaa cacgtgtgca
+     2101 catgcgcact ctcatatgcc accccatgtg cctttagtcc acggaccccc agagcacccc
+     2161 caagcctggg cttgagctgc agaatgactc caccttctca cctgctccag gaggtttgca
+     2221 gggagctcaa gcccttgggg agggggatgc cttcatgggg gtgaccccac gatttgtctt
+     2281 atccccccca gcctggcccc ggcctttatg ttttttgtaa gataaaccgt ttttaacaca
+     2341 tagcgccgtg ctgtaaataa gcccagtgct gctgtaaata caggaagaaa gagcttgagg
+     2401 tgggagcggg gctgggagga agggatgggc cccgccttcc tgggcagcct ttccagcctc
+     2461 ctgctggctc tctcttccta ccctccttcc acatgtacat aaactgtcac tctaggaaga
+     2521 agacaaatga cagattctga catttatatt tgtgtatttt cctggattta tagtatgtga
+     2581 cttttctgat taatatattt aatatattga ataaaaaata gacatgtagt tggaa
+//
+

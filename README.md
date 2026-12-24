@@ -56,7 +56,12 @@ Every run outputs a checksummed `MANIFEST.csv`, `request.json`, 300 dpi PNG/SVG 
 ## Quick Start
 
 ### 1. Standalone Windows App (No Python Required)
-Download `CloningDesigner-v0.2.0-win64.zip` from Releases, extract, and launch **`CloningDesigner.exe`**.
+Download `CloningDesigner-v0.2.1-win64.zip` from Releases, extract, and launch **`CloningDesigner.exe`**.
+
+Working with an AI assistant? The **Reports** tab has a *Using this app with an
+AI agent* box: one click copies a brief that tells your assistant what the app
+expects, how to read its output, and which mistakes it cannot catch for you.
+The same text ships as `FOR_YOUR_AI_AGENT.md` next to the executable.
 
 ### 2. Install via `pip`
 ```powershell
@@ -79,7 +84,7 @@ python run_designer.py --config path/to/request.json
 
 ## Build & Harden Distribution
 
-Build the standalone Windows bundle (`dist/CloningDesigner/CloningDesigner.exe`) and portable archive (`release/CloningDesigner-v0.2.0-win64.zip` + `SHA256SUMS.txt`):
+Build the standalone Windows bundle (`dist/CloningDesigner/CloningDesigner.exe`) and portable archive (`release/CloningDesigner-v0.2.1-win64.zip` + `SHA256SUMS.txt`):
 
 ```powershell
 python packaging/build_distro.py
@@ -93,7 +98,7 @@ python packaging/build_distro.py --harden
 ## Verification & Marker Harness
 
 ```powershell
-# Full unit, integration, negative, and GUI test suite (212 tests)
+# Full unit, integration, negative, and GUI test suite (215 tests)
 python -m pytest
 
 # Scientific dual-fixture marker harness (expected: PASS 20, FAIL 1, BLOCK 0, FLAG 2)

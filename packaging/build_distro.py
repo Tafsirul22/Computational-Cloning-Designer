@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packaging"
 DIST_DIR = ROOT / "dist" / "CloningDesigner"
 RELEASE_DIR = ROOT / "release"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,6 +43,13 @@ def main(argv: list[str] | None = None) -> int:
             cwd=str(ROOT),
             check=True,
         )
+
+    # Ship the agent brief in plain sight, next to the executable, so it is
+    # readable without launching the app. Same text the Reports page shows.
+    sys.path.insert(0, str(ROOT))
+    from ccd.agent_brief import AGENT_BRIEF
+    (DIST_DIR / "FOR_YOUR_AI_AGENT.md").write_text(AGENT_BRIEF, encoding="utf-8")
+    print("Wrote     : FOR_YOUR_AI_AGENT.md")
 
     RELEASE_DIR.mkdir(parents=True, exist_ok=True)
     zip_base = RELEASE_DIR / f"CloningDesigner-v{VERSION}-win64"

@@ -246,9 +246,15 @@ def circular_plasmid_map(outdir: Path, stem: str, *, name: str, length: int,
                     linespacing=1.15)
 
     # --- centre ----------------------------------------------------------
-    ax.text(0, 0.085, name, ha="center", va="center", fontsize=T_LABEL + 3.5,
-            fontweight="bold", color=TEXT_PRIMARY, zorder=6)
-    ax.text(0, -0.065, f"{length:,} bp", ha="center", va="center",
+    import textwrap
+    wrapped = textwrap.fill(name, width=22, break_long_words=True)
+    n_lines = wrapped.count("\n") + 1
+    title_fs = T_LABEL + (3.5 if n_lines == 1 else (1.5 if n_lines == 2 else 0.0))
+    title_y = 0.085 + 0.045 * (n_lines - 1)
+    size_y = -0.065 - 0.040 * (n_lines - 1)
+    ax.text(0, title_y, wrapped, ha="center", va="center", fontsize=title_fs,
+            fontweight="bold", color=TEXT_PRIMARY, zorder=6, linespacing=1.22)
+    ax.text(0, size_y, f"{length:,} bp", ha="center", va="center",
             fontsize=T_LABEL + 1, color=TEXT_SECONDARY, zorder=6)
 
     legend_for(ax, classes, ncol=6, y=-0.02)
