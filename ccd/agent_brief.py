@@ -79,8 +79,13 @@ Given an insert gene record and a vector backbone, it:
    tails, which is what this tool does.
 4. **Check what the digest removes.** Cutting at a site upstream of the
    insert can also delete vector elements between that site and the insert —
-   a ribosome binding site, for example. If so, the primer tail has to
-   restore them.
+   a ribosome binding site, for example. The designer handles this: it
+   rebuilds that context verbatim on the primer tail, and says so in a
+   `vector context rebuilt on the primer tails` row giving the span added to
+   each primer. Check that row against the parent vector before ordering,
+   because it is the one part of the primer that is not simply a site. Turn
+   it off with `restore_removed_features=False` to see which pairs survive
+   without it; `max_restore_nt` caps how long a tail may get.
 5. **Dam/Dcm methylation.** A site overlapping `GATC` may be blocked in DNA
    from a standard *E. coli* strain.
 6. **The report is a design, not a result.** Nothing here has been done at

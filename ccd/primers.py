@@ -139,8 +139,12 @@ def design_candidates(cds: str, *, direction: str, n: int = 5,
     return top
 
 
-def add_cloning_tail(p: Primer, *, site: str, leader: str) -> Primer:
-    p.tail = (leader + site).upper()
+def add_cloning_tail(p: Primer, *, site: str, leader: str,
+                     restore: str = "") -> Primer:
+    """5' addition: leader, then the restriction site, then any vector context
+    being rebuilt. `restore` sits between the site and the annealing region
+    because that is where it lies in the vector."""
+    p.tail = (leader + site + (restore or "")).upper()
     return p
 
 

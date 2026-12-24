@@ -47,7 +47,9 @@ def cut_position(enzyme_name: str, vector: str, circular: bool = True) -> int:
 
 def prepare_insert_fragment(insert: str, upstream: str, downstream: str,
                             leader: str = "TTTT",
-                            downstream_leader: str | None = None
+                            downstream_leader: str | None = None,
+                            upstream_restore: str = "",
+                            downstream_restore: str = "",
                             ) -> tuple[str, str]:
     """The insert as it exists after the tailed amplicon is digested.
 
@@ -69,7 +71,16 @@ def prepare_insert_fragment(insert: str, upstream: str, downstream: str,
     if up_site.endswith("ATG") and core.startswith("ATG"):
         core = core[3:]
 
-    amplicon = (leader + up_site + core
+    # Vector context the digest takes out along with the old insert, carried
+    # back in on the tails: it sits between each site and the insert, so the
+    # ligated construct reads exactly as the parent vector did there.
+    up_res = (upstream_restore or "").upper()
+    dn_res = (downstream_restore or "").upper()
+
+    # Both restored spans are given in top-strand orientation, which is how
+    # they sit in the vector and how they must read in the amplicon. Only the
+    # reverse primer's own tail is reverse-complemented, by its caller.
+    amplicon = (leader + up_site + up_res + core + dn_res
                 + str(Seq(down_site).reverse_complement())
                 + str(Seq(dn_ldr).reverse_complement()))
 
@@ -123,7 +134,9 @@ def validate(c: Construct, *, insert: str, vector: str,
              expect_n_tag: bool, expect_c_tag: bool,
              tag_leader_peptide: str = "", downstream_peptide: str = "",
              orf_start: int | None = None,
-             insert_peptide: str = "") -> Construct:
+             insert_peptide: str = "",
+             leading_noncoding: int = 0,
+             trailing_noncoding: int = 0) -> Construct:
     seq = c.sequence
     ins = seq[c.insert_start - 1:c.insert_end]
 
@@ -152,18 +165,27 @@ def validate(c: Construct, *, insert: str, vector: str,
         # An insert that retains its native stop codon ends at stop_pos + 2, so
         # comparing stop_pos directly against insert_end falsely flags it 2 bp short.
         stop_end = orf_start + 3 * len(coding) + 2
-        spans = (orf_start <= c.insert_start
-                 and stop_end >= c.insert_end)
+        # Vector context rebuilt on the reverse tail rides along inside the
+        # fragment but is not coding, so the frame is expected to end before
+        # it. Without this the restored design reads as truncated by exactly
+        # the length of its own restored flank.
+        coding_end = c.insert_end - max(0, trailing_noncoding)
+        # When the forward tail rebuilds vector context, the fragment opens
+        # with that context and the start codon sits just after it, so the
+        # frame begins inside the fragment rather than before it.
+        coding_start = c.insert_start + max(0, leading_noncoding)
+        spans = (orf_start <= coding_start
+                 and stop_end >= coding_end)
         if stop < 0:
             orf_verdict = "FAIL"
             orf_detail = "no stop codon reached downstream"
         elif not spans:
             orf_verdict = "FAIL"
             stop_pos = orf_start + 3 * len(coding)
-            short_bp = max(0, c.insert_end - stop_end)
+            short_bp = max(0, coding_end - stop_end)
             orf_detail = (
                 f"truncated at {len(coding)} aa (stop at {stop_pos:,}, "
-                f"{short_bp:,} bp short of insert end at {c.insert_end:,})"
+                f"{short_bp:,} bp short of insert end at {coding_end:,})"
             )
         else:
             orf_verdict = "PASS"
