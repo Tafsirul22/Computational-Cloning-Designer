@@ -8,7 +8,7 @@
 
 **A local-first desktop & CLI workstation for traceable, sequence-level molecular cloning: CDS retrieval & QC, multi-format vector loading (`.dna`, `.gb`, `.fasta`, `.embl`), hard-filtered enzyme selection, G-07 flanking-leader validation, Gibson/In-Fusion/LIC/USER overlap assembly, host CAI expression feasibility, and publication-ready DOCX + ZIP deliverables.**
 
-[![Version](https://img.shields.io/badge/Version-v0.2.1-2e7d32?style=for-the-badge)](CHANGELOG.md) [![Python](https://img.shields.io/badge/Python-3.11%2B-0ea5e9?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml) [![GUI](https://img.shields.io/badge/Desktop_UI-PySide6-16a34a?style=for-the-badge)](ccd/gui/app.py) [![Tests](https://img.shields.io/badge/Tests-215_Passing-15803d?style=for-the-badge)](TEST_REPORT.md) [![License](https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-v0.2.7-2e7d32?style=for-the-badge)](CHANGELOG.md) [![Python](https://img.shields.io/badge/Python-3.11%2B-0ea5e9?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml) [![GUI](https://img.shields.io/badge/Desktop_UI-PySide6-16a34a?style=for-the-badge)](ccd/gui/app.py) [![Tests](https://img.shields.io/badge/Tests-329_Passing-15803d?style=for-the-badge)](TEST_REPORT.md) [![License](https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge)](LICENSE)
 
 [![Download](https://img.shields.io/badge/Download-Latest_Release_(Windows_.zip)-2563eb?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Tafsirul22/Computational-Cloning-Designer/releases/latest)
 
@@ -58,7 +58,7 @@ Every run outputs a checksummed `MANIFEST.csv`, `request.json`, 300 dpi PNG/SVG 
 ## Quick Start
 
 ### 1. Standalone Windows App (No Python Required)
-Download `CloningDesigner-v0.2.2-win64.zip` from Releases, extract, and launch **`CloningDesigner.exe`**.
+Download `CloningDesigner-v0.2.7-win64.zip` from Releases, extract, and launch **`CloningDesigner.exe`**.
 
 Working with an AI assistant? The **Reports** tab has a *Using this app with an
 AI agent* box: one click copies a brief that tells your assistant what the app
@@ -86,7 +86,7 @@ python run_designer.py --config path/to/request.json
 
 ## Build & Harden Distribution
 
-Build the standalone Windows bundle (`dist/CloningDesigner/CloningDesigner.exe`) and portable archive (`release/CloningDesigner-v0.2.2-win64.zip` + `SHA256SUMS.txt`):
+Build the standalone Windows bundle (`dist/CloningDesigner/CloningDesigner.exe`) and portable archive (`release/CloningDesigner-v0.2.7-win64.zip` + `SHA256SUMS.txt`):
 
 ```powershell
 python packaging/build_distro.py

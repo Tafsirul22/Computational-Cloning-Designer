@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "computational-cloning-designer"
-version = "0.2.2"
+version = "0.2.7"
 description = "Computational Cloning Designer: traceable, sequence-level restriction & overlap cloning design"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = [
     "biopython>=1.83",
+    "dnachisel>=3.2.16",
     "primer3-py>=2.0.0",
     "numpy>=1.26.0",
     "matplotlib>=3.8.0",

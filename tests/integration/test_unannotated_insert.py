@@ -48,6 +48,10 @@ def test_restriction_rejects_all_pairs_without_restoration(tmp_path):
         strategy="restriction",
         keep_native_stop=True,
         restore_removed_features=False,
+        # Isolate the filter under test: rung 5 would propose a new backbone
+        # and return a design, which is correct but is not what is being
+        # asserted here.
+        allow_denovo_vector=False,
         outdir=str(tmp_path),
     )
     res = run(req, progress=lambda *a, **k: None)
@@ -115,6 +119,9 @@ def test_restoration_respects_the_length_budget(tmp_path):
         keep_native_stop=True,
         restore_removed_features=True,
         max_restore_nt=5,
+        # As above: this test is about the budget rejecting a pair, not about
+        # whether a different rung can rescue the run.
+        allow_denovo_vector=False,
         outdir=str(tmp_path),
     )
     res = run(req, progress=lambda *a, **k: None)

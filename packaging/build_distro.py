@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "packaging"
 DIST_DIR = ROOT / "dist" / "CloningDesigner"
 RELEASE_DIR = ROOT / "release"
-VERSION = "0.2.2"
+VERSION = "0.2.7"
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -3,6 +3,18 @@
 #
 # Core analysis
 biopython==1.86          # restriction catalogue (REBASE), SeqIO, translation
+                         # PINNED: a newer REBASE snapshot changes supplier
+                         # lists and CommOnly membership, which the enzyme
+                         # selection ranks on. Do not bump casually.
+dnachisel==3.2.16        # rung 4: synonymous removal of internal sites
+# dnachisel's own requirements, pinned because the frozen build has to name
+# them: PyInstaller does not find them by analysis, and without them the
+# domestication rung fails at runtime while every source test still passes.
+flametree==0.2.1
+proglog==0.1.12
+docopt==0.6.2
+python_codon_tables==0.1.18
+tqdm==4.70.2
 primer3-py==2.4.0        # primer thermodynamics: Tm, hairpin, dimers
 numpy==2.4.0
 

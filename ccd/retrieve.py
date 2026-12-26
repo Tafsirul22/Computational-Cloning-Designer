@@ -12,6 +12,8 @@ from pathlib import Path
 from Bio import SeqIO
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
 TOOL = "computational-cloning-designer"
 MIN_INTERVAL = 0.4          # NCBI allows 3 requests/s without an API key
 
@@ -134,3 +136,116 @@ def load_or_fetch(accession_or_path: str, cache_dir: Path,
         raise FileNotFoundError(f"Sequence file not found: {accession_or_path}")
     path, prov = fetch_genbank(accession_or_path, cache_dir, api_key)
     return read_sequence(path), prov
+
+
+# --------------------------------------------------------------------------
+# Resolving a gene name to an mRNA
+# --------------------------------------------------------------------------
+# Asking for an accession assumes the user already knows which record they
+# want. A gene symbol and a species is what people actually have, so the
+# designer resolves it: the search is restricted to RefSeq mRNA, which gives
+# a curated, spliced transcript rather than genomic DNA. That matters here --
+# a genomic record carries introns, and a bacterial host cannot splice them,
+# so cloning genomic sequence into an expression vector produces nothing.
+
+
+@dataclass
+class GeneHit:
+    accession: str
+    title: str
+    length: int
+
+    @property
+    def is_curated(self) -> bool:
+        """NM_ is a curated RefSeq transcript; XM_ is model-predicted."""
+        return self.accession.startswith("NM_")
+
+
+def _get(url: str) -> str:
+    _throttle()
+    req = urllib.request.Request(url, headers={"User-Agent": TOOL})
+    with urllib.request.urlopen(req, timeout=60) as fh:
+        return fh.read().decode("utf-8", "replace")
+
+
+def find_mrna(gene_symbol: str, organism: str, *, api_key: str = "",
+              retmax: int = 20) -> tuple[list[GeneHit], str]:
+    """Candidate RefSeq mRNAs for a gene symbol in a species, best first.
+
+    Returns the candidates and the query used, so the report can show how the
+    record was chosen rather than presenting it as a given.
+    """
+    import xml.etree.ElementTree as ET
+    from urllib.parse import quote_plus
+
+    key = f"&api_key={api_key}" if api_key else ""
+    base = f'{gene_symbol}[Gene Name] AND "{organism}"[Organism]'
+
+    # Curated transcripts are asked for separately rather than filtered out
+    # of a mixed result. A gene with many predicted variants can push its one
+    # NM_ record past the result window, and sorting afterwards cannot
+    # recover what the search never returned -- NR4A1 came back as a
+    # PREDICTED XM_ transcript exactly that way.
+    attempts = [
+        (f'{base} AND biomol_mrna[PROP] AND srcdb_refseq_known[PROP]',
+         "curated RefSeq mRNA"),
+        (f'{base} AND biomol_mrna[PROP] AND srcdb_refseq[PROP]',
+         "any RefSeq mRNA, including model-predicted"),
+    ]
+    ids, term = [], attempts[0][0]
+    for query, _label in attempts:
+        url = (f"{ESEARCH}?db=nuccore&retmax={retmax}&term={quote_plus(query)}"
+               f"&tool={TOOL}{key}")
+        ids = ET.fromstring(_get(url)).findall(".//Id")
+        term = query
+        if ids:
+            break
+    if not ids:
+        return [], term
+    uids = ",".join(i.text for i in ids if i.text)
+    summ = _get(f"{ESUMMARY}?db=nuccore&id={uids}&tool={TOOL}{key}")
+    hits: list[GeneHit] = []
+    for doc in ET.fromstring(summ).findall(".//DocSum"):
+        vals = {it.get("Name"): (it.text or "")
+                for it in doc.findall("Item")}
+        acc = vals.get("AccessionVersion") or vals.get("Caption") or ""
+        if not acc:
+            continue
+        try:
+            length = int(vals.get("Length") or 0)
+        except ValueError:
+            length = 0
+        hits.append(GeneHit(accession=acc, title=vals.get("Title", ""),
+                            length=length))
+    # Curated transcripts first; among equals the lowest accession number,
+    # which is the canonical one rather than a later variant.
+    def _rank(h: GeneHit) -> tuple:
+        try:
+            num = int(h.accession.split("_")[1].split(".")[0])
+        except (IndexError, ValueError):
+            num = 10 ** 12
+        return (0 if h.is_curated else 1, num)
+
+    hits.sort(key=_rank)
+    return hits, term
+
+
+def fetch_mrna_by_gene(gene_symbol: str, organism: str, cache_dir: Path,
+                       api_key: str = "") -> tuple[Path, Provenance,
+                                                   list[GeneHit]]:
+    """Resolve a gene symbol and species, then fetch the chosen transcript."""
+    hits, term = find_mrna(gene_symbol, organism, api_key=api_key)
+    if not hits:
+        # Bacteria and archaea have no mRNA RefSeq records: their genes are
+        # annotated on the genome. Handing back a 4.6 Mb genome instead would
+        # be worse than stopping, so say what to do. They have no introns
+        # either, so the genomic CDS is the coding sequence.
+        raise LookupError(
+            f"no RefSeq mRNA record exists for {gene_symbol!r} in "
+            f"{organism!r}. Prokaryotes are annotated on the genome rather "
+            f"than as separate mRNAs, so for a bacterial gene give the CDS "
+            f"accession or a GenBank file directly -- it needs no splicing. "
+            f"For a eukaryote, check the official gene symbol and the "
+            f"species name. Query used: {term}")
+    path, prov = fetch_genbank(hits[0].accession, cache_dir, api_key)
+    return path, prov, hits
