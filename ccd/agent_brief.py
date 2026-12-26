@@ -39,7 +39,7 @@ Given an insert gene record and a vector backbone, it:
 
 | Input | Notes |
 |---|---|
-| Target gene (insert) | A gene symbol with the organism is enough -- leave the accession blank and a curated RefSeq mRNA is fetched. An NCBI accession or a local FASTA / GB / GBK / EMBL file also works. The transcript is deliberately mRNA, not genomic DNA: *E. coli* cannot splice out introns. |
+| Target gene (insert) | A gene symbol with the organism is enough -- leave the accession blank and a curated RefSeq mRNA is fetched. An NCBI accession or a local FASTA / GB / GBK / EMBL file also works; a FASTA carries no CDS annotation, so if its header names an accession the annotation is fetched and used, provided the sequence is identical. The transcript is deliberately mRNA, not genomic DNA: *E. coli* cannot splice out introns. |
 | CDS span | Optional. Leave blank to use the record's own annotation. |
 | Vector backbone | A GenBank file. **Features matter** — see the pitfalls. |
 | Cloning strategy | `restriction` (cut and ligate) or `overlap` (Gibson / In-Fusion / LIC). |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 import urllib.request
 from dataclasses import dataclass, asdict
@@ -249,3 +250,74 @@ def fetch_mrna_by_gene(gene_symbol: str, organism: str, cache_dir: Path,
             f"species name. Query used: {term}")
     path, prov = fetch_genbank(hits[0].accession, cache_dir, api_key)
     return path, prov, hits
+
+
+# ---------------------------------------------------------------- bare FASTA
+
+ACCESSION_RE = re.compile(r"^([A-Z]{1,2}_?\d{5,})(?:\.(\d+))?$")
+
+
+def longest_orf(seq: str) -> tuple[int, int] | None:
+    """The longest ATG..stop open reading frame, as a 1-based inclusive span.
+
+    Only ever used to make an error message actionable. A transcript's longest
+    ORF is usually its real coding sequence, but "usually" is not good enough
+    to build a construct on, so this suggests and never decides.
+    """
+    s = seq.upper().replace("U", "T")
+    stops = {"TAA", "TAG", "TGA"}
+    best: tuple[int, int] | None = None
+    for frame in range(3):
+        start = None
+        for i in range(frame, len(s) - 2, 3):
+            codon = s[i:i + 3]
+            if start is None:
+                if codon == "ATG":
+                    start = i
+            elif codon in stops:
+                if best is None or (i + 3 - start) > (best[1] - best[0] + 1):
+                    best = (start + 1, i + 3)
+                start = None
+    return best
+
+
+def annotate_if_bare(record, cache_dir: Path, api_key: str = ""):
+    """Give an unannotated record its annotation back, where that is possible.
+
+    A FASTA file carries no features at all -- not the CDS, not the exons,
+    nothing. The sequence is identical to the GenBank record it came from, and
+    its header usually still names the accession, so the annotation is one
+    fetch away. Asking the user to type coordinates they would have to look up
+    on NCBI anyway is work the tool can do itself.
+
+    The fetched record is accepted only if its sequence is identical to the one
+    in hand. A different version of the same accession can differ by an indel,
+    which would shift every coordinate and silently truncate the protein.
+
+    Returns (record, note). The record is unchanged when it already had a CDS,
+    when the id is not an accession, or when anything about the fetch fails --
+    callers get a note explaining which, never an exception.
+    """
+    if any(f.type == "CDS" for f in record.features):
+        return record, ""
+    m = ACCESSION_RE.match((record.id or "").strip())
+    if not m:
+        return record, (f"{record.id!r} is not an NCBI accession, so the "
+                        f"annotation cannot be looked up")
+    accession = record.id.strip()
+    try:
+        path, _ = fetch_genbank(accession, cache_dir, api_key)
+        fetched = SeqIO.read(str(path), "genbank")
+    except Exception as exc:                        # network, parse, 404
+        return record, f"could not fetch {accession} from NCBI ({exc})"
+    if not any(f.type == "CDS" for f in fetched.features):
+        return record, f"the GenBank record for {accession} has no CDS either"
+    if str(fetched.seq).upper() != str(record.seq).upper():
+        return record, (
+            f"the sequence in the file is not identical to GenBank "
+            f"{accession} ({len(record.seq):,} bp here, "
+            f"{len(fetched.seq):,} bp there), so its coordinates would not "
+            f"apply; give the CDS span explicitly")
+    return fetched, (f"the file carried no annotation; took the CDS and "
+                     f"features from GenBank {accession}, whose sequence is "
+                     f"identical")

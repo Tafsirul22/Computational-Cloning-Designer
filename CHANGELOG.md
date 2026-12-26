@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.2.8] - 2026-12-26
+
+A bug report from the desktop app: pointing it at a CFTR FASTA downloaded
+from NCBI stopped the run with
+
+    NM_000492.4 has no annotated CDS; supply --cds start..end
+
+The diagnosis was right and the response was wrong twice over. It quoted a
+command-line flag inside a GUI dialog, where the field is called "CDS span".
+And it asked the user for coordinates they would have to look up on NCBI --
+for a record whose accession was sitting in the FASTA header the whole time.
+
+### Fixed
+- **Annotation recovery (`ccd/retrieve.annotate_if_bare`)**: a FASTA carries
+  the sequence and nothing else -- no CDS, no exons, no features at all. When
+  a record arrives bare and its id is an NCBI accession, the annotated
+  GenBank record is fetched and used instead. The reported CFTR FASTA now
+  runs end to end and produces the same 9,687 bp construct as the annotated
+  path.
+  The fetched annotation is accepted **only** if its sequence is identical to
+  the one in hand. Two versions of an accession can differ by an indel, which
+  would shift every downstream coordinate and truncate the protein with
+  nothing looking wrong. A mismatch is refused and explained.
+  A failed fetch is a note, never an exception: offline, the run still
+  reaches a message the user can act on.
+- **The error message**, when recovery is impossible, now names the desktop
+  field *and* the command-line flag, says what a FASTA lacks and where to get
+  it, reports what recovery was attempted, and computes the longest open
+  reading frame so the span can be pasted straight in. It says plainly that
+  the longest frame is usually the coding sequence and occasionally is not --
+  the tool suggests here, it does not decide.
+
+### Verified
+- `340 passed, 2 skipped` in `pytest`. Both skips are live NCBI queries,
+  gated behind `CCD_LIVE_NCBI=1` and run separately: a failing suite should
+  always mean failing code, never a failing connection.
+- The reported failure reproduced, fixed, and pinned by twelve new tests in
+  `tests/integration/test_bare_fasta_cds.py`, including the guard that
+  refuses annotation from a non-identical sequence.
+
 ## [0.2.7] - 2026-12-26
 
 A design that cannot be built is not a design. Earlier versions gave up when no
