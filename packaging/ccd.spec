@@ -16,6 +16,13 @@ if os.path.exists(p3_src_dir):
 datas = (
     collect_data_files("Bio")
     + collect_data_files("docx")
+    # dnachisel powers the domestication rung. It reads codon-usage tables
+    # from python_codon_tables, which ships them as data files rather than
+    # code, so a frozen build that collects only modules raises at the first
+    # attempt to remove a site -- and only on the rung that is hardest to
+    # reach in testing.
+    + collect_data_files("python_codon_tables")
+    + collect_data_files("dnachisel")
     + [
         ("../ccd/gui/assets", "ccd/gui/assets"),
         ("../tests/marker/fixtures", "tests/marker/fixtures"),
@@ -26,6 +33,15 @@ datas = (
 hiddenimports = (
     collect_submodules("ccd")
     + collect_submodules("engines")
+    + collect_submodules("dnachisel")
+    + collect_submodules("python_codon_tables")
+    # dnachisel imports these three at module level. collect_submodules only
+    # gathers the named package's own modules, so they were left out of the
+    # frozen build entirely: rung 4 then dies on an ImportError that the
+    # designer catches and reports as "dnachisel is not installed" -- a
+    # graceful message, but domestication silently gone from the packaged app
+    # while every test passed from source.
+    + ["flametree", "proglog", "docopt"]
     + collect_submodules("matplotlib.backends")
     + [
         "primer3",

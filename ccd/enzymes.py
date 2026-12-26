@@ -41,9 +41,18 @@ model, because no machine-readable source for it is available (AUDIT.md G-07).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 from Bio import Restriction as R
 from Bio.Seq import Seq
+
+# Isoschizomers cut identically, so the engine keeps one per cut signature.
+# Which one it names decides whether the user can actually buy it: REBASE
+# lists SibEnzyme's Acc36I and NEB's BspMI as the same signature, and an
+# alphabetical tie-break picks the one most labs cannot order. The default
+# below is the catalogue the rest of the tool's guidance references; callers
+# that order elsewhere pass their own.
+DEFAULT_SUPPLIERS = ("New England Biolabs",)
 
 # Addgene FreeGenes Open Enzyme Collection -- restriction endonucleases.
 # These are plasmids encoding the enzyme, not purified enzyme.
@@ -79,6 +88,10 @@ class EnzymeFacts:
     suppliers: int
     addgene_id: int | None
     methylation_sensitive: bool
+    # Other commercially available enzymes with the same cut signature. They
+    # are interchangeable in the design, so the report can offer them when the
+    # named one is out of stock or absent from the user's catalogue.
+    alternatives: tuple[str, ...] = ()
 
     @property
     def unique_in_vector(self) -> bool:
@@ -131,11 +144,53 @@ def facts_for(name: str, insert: str, vector: str,
         suppliers=len(enz.supplier_list()),
         addgene_id=ADDGENE_OPEN_ENZYMES.get(name),
         methylation_sensitive=bool(enz.is_methylable()),
+        alternatives=alternatives_for(name),
     )
 
 
+def cut_signature(name: str) -> str:
+    """The recognition sequence plus cut offsets, as one comparable string."""
+    e = getattr(R, name, None)
+    if e is None:
+        return name
+    try:
+        return e.elucidate()
+    except Exception:                                       # noqa: BLE001
+        return f"{e.site}:{e.fst5}"
+
+
+@lru_cache(maxsize=1)
+def _signature_index() -> dict[str, tuple[str, ...]]:
+    """Every commercially available enzyme, grouped by cut signature."""
+    groups: dict[str, list[str]] = {}
+    for enz in R.CommOnly:
+        n = str(enz)
+        if getattr(R, n, None) is None:
+            continue
+        groups.setdefault(cut_signature(n), []).append(n)
+    return {sig: tuple(sorted(v)) for sig, v in groups.items()}
+
+
+@lru_cache(maxsize=None)
+def alternatives_for(name: str) -> tuple[str, ...]:
+    """Interchangeable enzymes: same site, same cut, different vendor name."""
+    members = _signature_index().get(cut_signature(name), ())
+    return tuple(m for m in members if m != name)
+
+
+def _supplied_by(name: str, suppliers: tuple[str, ...]) -> bool:
+    try:
+        listed = getattr(R, name).supplier_list()
+    except Exception:                                       # noqa: BLE001
+        return False
+    return any(any(s.lower() in entry.lower() for entry in listed)
+               for s in suppliers)
+
+
 def candidate_enzymes(shortlist: tuple[str, ...] = (),
-                      addgene_only: bool = False) -> list[str]:
+                      addgene_only: bool = False,
+                      preferred_suppliers: tuple[str, ...] = DEFAULT_SUPPLIERS
+                      ) -> list[str]:
     if shortlist:
         names = list(shortlist)
     elif addgene_only:
@@ -143,29 +198,37 @@ def candidate_enzymes(shortlist: tuple[str, ...] = (),
     else:
         names = sorted({str(e) for e in R.CommOnly})
     names = [n for n in names if getattr(R, n, None) is not None]
-    return names if shortlist else _collapse_isoschizomers(names)
+    if shortlist:
+        return names
+    return _collapse_isoschizomers(names, preferred_suppliers)
 
 
-def _collapse_isoschizomers(names: list[str]) -> list[str]:
+def _collapse_isoschizomers(
+        names: list[str],
+        preferred_suppliers: tuple[str, ...] = DEFAULT_SUPPLIERS,
+) -> list[str]:
     """Enzymes that recognise the same sequence and cut it the same way are
     interchangeable, so listing all of them pads the ranking with rows that
-    say nothing new. One representative per cut signature is kept: an Addgene
-    Open Enzyme first, then the most widely supplied, then alphabetical."""
+    say nothing new. One representative per cut signature is kept.
+
+    Preference order: an enzyme the user can actually order from their own
+    supplier, then an Addgene Open Enzyme, then the most widely supplied, then
+    alphabetical. Supplier preference comes first because every member of a
+    group performs identically on the DNA -- the only thing that separates
+    them is whether the user can buy one. The discarded members stay
+    reachable through `alternatives_for`, so nothing is silently lost.
+    """
     groups: dict[str, list[str]] = {}
     for n in names:
-        e = getattr(R, n)
-        try:
-            sig = e.elucidate()
-        except Exception:                                   # noqa: BLE001
-            sig = f"{e.site}:{e.fst5}"
-        groups.setdefault(sig, []).append(n)
+        groups.setdefault(cut_signature(n), []).append(n)
 
     def rank(n: str):
         try:
             sup = len(getattr(R, n).supplier_list())
         except Exception:                                   # noqa: BLE001
             sup = 0
-        return (0 if n in ADDGENE_OPEN_ENZYMES else 1, -sup, n)
+        return (0 if _supplied_by(n, preferred_suppliers) else 1,
+                0 if n in ADDGENE_OPEN_ENZYMES else 1, -sup, n)
 
     return sorted(min(g, key=rank) for g in groups.values())
 

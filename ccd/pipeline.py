@@ -11,7 +11,9 @@ from Bio import Restriction as R
 from Bio.Seq import Seq
 from Bio.SeqUtils import gc_fraction
 
-from . import SOFTWARE, assemble, enzymes, expression, figures, package, primers, report
+from . import (SOFTWARE, agent_prompt, assemble, denovo, digest, domesticate,
+               enzymes, expression, figures, goldengate, methylation, package,
+               primers, report)
 from . import retrieve
 from .figures import Feat, Site
 from .inputs import CloningRequest
@@ -144,10 +146,50 @@ def _cassette_window(record) -> tuple[int, int] | None:
     return (lo, hi) if lo < hi else None
 
 
-def _orf_start(vector: str) -> int | None:
+def _upstream_remainder(enzyme: str) -> int:
+    """Bases of the upstream recognition sequence that stay on the insert.
+
+    Ligation regenerates the site, so the fragment opens with everything
+    after the top-strand cut -- CTAGA for XbaI, TCGAC for SalI. Those bases
+    are not coding, so a start codon carried by the insert sits that far
+    past the fragment's first base, not at it.
+    """
+    from Bio.Restriction import Restriction as _RR
+    enz = getattr(_RR, enzyme, None)
+    if enz is None:
+        return 0
+    return max(0, len(str(enz.site)) - (getattr(enz, "fst5", 0) or 0))
+
+
+def _downstream_remainder(enzyme: str) -> int:
+    """Bases of the downstream recognition sequence the insert keeps.
+
+    The mirror of _upstream_remainder: the fragment ends with everything up
+    to the top-strand cut, one G for NheI (G^CTAGC). Not coding either, so
+    the reading frame is expected to stop before it.
+    """
+    from Bio.Restriction import Restriction as _RR
+    enz = getattr(_RR, enzyme, None)
+    if enz is None:
+        return 0
+    return max(0, getattr(enz, "fst5", 0) or 0)
+
+
+def _orf_start(vector: str, rbs_end: int | None = None) -> int | None:
     """1-based position of the translation start codon: the first ATG after
     the ribosome binding site. Construct coordinates match vector coordinates
-    here because the insertion lies downstream of it."""
+    here because the insertion lies downstream of it.
+
+    `rbs_end` pins where the search begins. Without it the first AAGGAG
+    anywhere in the plasmid is taken for the ribosome binding site, which is
+    true of pET-28a by luck and false in general -- on a backbone whose KanR
+    happens to contain AAGGAG the frame is read from inside the marker and
+    every construct looks truncated. Pass the real position when it is
+    known.
+    """
+    if rbs_end is not None:
+        j = vector.find("ATG", rbs_end)
+        return j + 1 if j >= 0 else None
     for motif in ("AAGGAGATATA", "AAGGAG", "AGGAGG"):
         i = vector.find(motif)
         if i >= 0:
@@ -226,7 +268,30 @@ def run(req: CloningRequest, *, progress=print) -> dict:
 
     # ---- 1. gene ---------------------------------------------------------
     progress("  [1/8] retrieving the gene record")
-    rec, prov = retrieve.load_or_fetch(req.accession, out / "input")
+    # A gene symbol and a species is what people actually have; an accession
+    # assumes they already know which of a gene's transcripts they want. When
+    # no accession is given, resolve one -- restricted to curated RefSeq mRNA,
+    # so the sequence is a spliced transcript. Genomic DNA would carry introns
+    # that a bacterial host cannot remove.
+    gene_candidates: list[dict] = []
+    resolved_accession = req.accession
+    if not (req.accession or "").strip():
+        if not (req.gene_symbol or "").strip():
+            raise ValueError("give either an accession or a gene symbol")
+        progress(f"        no accession given; resolving {req.gene_symbol} "
+                 f"in {req.organism}")
+        gpath, prov, hits = retrieve.fetch_mrna_by_gene(
+            req.gene_symbol, req.organism, out / "input", req.ncbi_api_key)
+        gene_candidates = [{"accession": h.accession, "length": h.length,
+                            "curated": "yes" if h.is_curated else
+                                       "no (model-predicted)",
+                            "title": h.title} for h in hits]
+        resolved_accession = hits[0].accession
+        rec = retrieve.read_sequence(gpath)
+        progress(f"        chose {resolved_accession} of {len(hits)} "
+                 f"candidate transcript(s)")
+    else:
+        rec, prov = retrieve.load_or_fetch(req.accession, out / "input")
     provenance_rows.append(prov.as_dict())
     cds, span, cds_feat = _cds_from(rec, req.cds_span)
     protein = str(Seq(cds[:len(cds) // 3 * 3]).translate())
@@ -348,6 +413,161 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     if chosen is None:
         chosen = next((p for p in pairs if p.passed), None)
 
+    # ---- escalation: Type IIS -------------------------------------------
+    # Every pair above had to be absent from the insert, and for a long CDS
+    # that excludes nearly everything -- 163 of 250 commercially available
+    # enzymes cut inside the 4,443 bp CFTR CDS. A Type IIS enzyme cuts outside
+    # its recognition sequence, so the overhang is whatever the primer tail
+    # says and the site leaves with the stuffer. The vector is still opened
+    # with ordinary enzymes, so the pair below is judged on vector geometry
+    # alone: searching with an empty insert lifts exactly the one filter that
+    # cannot hold (H1) and keeps every other check intact.
+    route = "restriction"
+    type_iis_reasons: list[str] = []
+    domestication = None
+    if (chosen is None and vseq and not requested_pair
+            and (req.strategy or "restriction").lower() != "overlap"
+            and req.allow_type_iis):
+        vec_pairs, vec_facts = enzymes.rank_pairs(
+            "", vseq, protected=protected, vector_len=len(vseq),
+            shortlist=req.enzyme_shortlist,
+            addgene_only=req.restrict_to_addgene_open,
+            window=window,
+            require_directional=req.directional,
+            tag_frame_ok=req.want_n_terminal_tag,
+            restore_budget=(req.max_restore_nt
+                            if req.restore_removed_features else 0))
+        # The top-scoring vector pair is not necessarily one Type IIS can
+        # meet: PstI leaves a 3' overhang and NdeI leaves 2 nt, and neither
+        # can be filled by a 4-nt Type IIS cut. So the pairs are tried in
+        # score order and the first that a tail design actually fits is taken,
+        # rather than assuming the best-scoring one works.
+        _core = cds if req.keep_native_stop else cds[:-3]
+        _budget = req.max_restore_nt if req.restore_removed_features else 0
+        picked = False
+        for cand in (p for p in vec_pairs if p.passed):
+            c_up, c_dn = _restore_segments(vseq, protected, window, cand,
+                                           vec_facts, _budget)
+            trial, why = goldengate.design_tails(
+                _core, cand.upstream, cand.downstream,
+                upstream_restore=c_up, downstream_restore=c_dn,
+                shortlist=req.type_iis_shortlist)
+            if trial is not None:
+                chosen = cand
+                route = "type_iis"
+                facts.update(vec_facts)
+                pairs = vec_pairs
+                picked = True
+                progress(f"        no conventional pair survives; escalating "
+                         f"to {trial.enzyme} tails on {cand.pair}")
+                break
+            type_iis_reasons.append(
+                f"{cand.pair}: {why[0] if why else 'no Type IIS enzyme fits'}")
+        # ---- rung 4: domestication -----------------------------------
+        # Only reached when no Type IIS enzyme is clean on this insert. It
+        # changes the DNA the user orders, so it is last and it is loud.
+        if not picked and req.allow_domestication:
+            for cand in (p for p in vec_pairs if p.passed):
+                ov_u, ov_d, bad = goldengate.vector_end_overhangs(
+                    cand.upstream, cand.downstream)
+                if bad:
+                    continue
+                widths = {len(ov_u), len(ov_d)}
+                if len(widths) != 1:
+                    continue
+                pool = tuple(n for n in goldengate.type_iis_enzymes()
+                             if goldengate.overhang_len(n) == len(ov_u))
+                dom, dom_why = domesticate.cheapest(cds, pool)
+                if dom is None:
+                    type_iis_reasons.extend(dom_why[:1])
+                    continue
+                c_up, c_dn = _restore_segments(vseq, protected, window, cand,
+                                               vec_facts, _budget)
+                new_core = (dom.sequence if req.keep_native_stop
+                            else dom.sequence[:-3])
+                trial, why = goldengate.design_tails(
+                    new_core, cand.upstream, cand.downstream,
+                    upstream_restore=c_up, downstream_restore=c_dn,
+                    shortlist=(dom.enzyme,))
+                if trial is not None:
+                    cds = dom.sequence
+                    domestication = dom
+                    chosen = cand
+                    route = "type_iis_domesticated"
+                    facts.update(vec_facts)
+                    pairs = vec_pairs
+                    picked = True
+                    progress(f"        no Type IIS enzyme is clean; "
+                             f"domesticating {dom.n_changes} base(s) to use "
+                             f"{dom.enzyme} on {cand.pair}")
+                    break
+
+        if not picked and not type_iis_reasons:
+            type_iis_reasons.append(
+                "no vector-side pair passes either, so Type IIS tails cannot "
+                "help: the block is the vector, not the insert")
+
+    # ---- rung 5: propose a vector --------------------------------------
+    # Every rung above adapts the insert to a backbone that already exists.
+    # When none of them can, the remaining move is to build the backbone
+    # around the insert. What comes out is NOT a plasmid anyone stocks --
+    # the whole thing has to be synthesised or assembled -- so this is the
+    # last rung and the report says so in as many words.
+    denovo_proposal = None
+    if (chosen is None and vseq and vec is not None and not requested_pair
+            and (req.strategy or "restriction").lower() != "overlap"
+            and req.allow_denovo_vector):
+        _parts = denovo.harvest(vec, source=req.vector_name)
+        _props, _why = denovo.propose(_parts, cds, limit=1)
+        if not _props:
+            blocking.append(
+                "no vector could be proposed either: "
+                + (_why[0] if _why else "the donor has no usable part set"))
+        else:
+            _prop = _props[0]
+            # Judge the proposal with the ordinary filters rather than
+            # trusting it. A vector this code wrote gets no easier ride than
+            # one off the shelf.
+            _pairs, _facts = enzymes.rank_pairs(
+                cds, _prop.sequence, protected=_prop.protected_spans(),
+                vector_len=_prop.size, window=_prop.mcs_span,
+                shortlist=(_prop.upstream, _prop.downstream),
+                require_directional=req.directional,
+                tag_frame_ok=req.want_n_terminal_tag)
+            _ok = next((p for p in _pairs if p.passed), None)
+            if _ok is None:
+                blocking.append(
+                    f"a vector was proposed ({_prop.upstream} + "
+                    f"{_prop.downstream}) but it fails the same checks: "
+                    + "; ".join(_pairs[0].reasons[:2] if _pairs else []))
+            else:
+                # From here the run is about the proposed backbone, so the
+                # vector sequence, its protected parts and its insertion
+                # window all change together. Leaving any of them pointing
+                # at the donor would let a cut land in the origin.
+                vseq = _prop.sequence
+                protected = _prop.protected_spans()
+                window = _prop.mcs_span
+                vec = _prop.to_record(f"{req.gene_symbol}_denovo")
+                pairs, facts = _pairs, _facts
+                chosen = _ok
+                denovo_proposal = _prop
+                route = "de_novo_vector"
+                # Written here rather than with the other sequences: this
+                # point is reached by every de novo run, whichever assembly
+                # branch it later takes.
+                from Bio import SeqIO as _SeqIO
+                _SeqIO.write(
+                    _prop.to_record(f"{req.gene_symbol}_denovo_vector"),
+                    str(out / "sequences" / "proposed_vector.gb"), "genbank")
+                package.write_fasta(
+                    out / "sequences" / "proposed_vector.fasta",
+                    f"proposed_backbone_{_prop.upstream}_{_prop.downstream}",
+                    _prop.sequence)
+                progress(f"        no existing backbone fits; proposing a "
+                         f"{_prop.size:,} bp vector opened with "
+                         f"{_prop.upstream} + {_prop.downstream}")
+
     if chosen is not None and not chosen.passed:
         blocking.append(
             f"the selected pair {chosen.pair} fails a mandatory check: "
@@ -435,6 +655,38 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                                     keep_stop=req.keep_native_stop)
 
     insert_seq = cds if req.keep_native_stop else cds[:-3]
+
+    # The Type IIS tails are designed once the rebuilt context is known, so
+    # the enzyme is chosen against the sequence the amplicon will actually
+    # carry -- core plus restored vector context -- not against the bare CDS.
+    iis_plan = None
+    # startswith, not ==: rung 4 sets "type_iis_domesticated", and an exact
+    # comparison here silently skipped the whole Type IIS branch, leaving no
+    # plan, no amplicon and no construct -- with an empty check table that
+    # read as "nothing failed".
+    if route.startswith("type_iis") and chosen is not None:
+        iis_plan, why = goldengate.design_tails(
+            insert_seq, chosen.upstream, chosen.downstream,
+            upstream_restore=up_restore, downstream_restore=dn_restore,
+            shortlist=((domestication.enzyme,) if domestication is not None
+                       else req.type_iis_shortlist))
+        if iis_plan is None:
+            type_iis_reasons.extend(why[:3])
+            if domestication is None:
+                route = "restriction"
+                blocking.append(
+                    "no Type IIS enzyme fits this insert and vector digest: "
+                    + "; ".join(why[:2]))
+            else:
+                # The insert has already been altered. Falling back quietly
+                # would ship changed DNA under a route that never asked for
+                # it, so this is stated as blocking instead.
+                blocking.append(
+                    f"the insert was domesticated for "
+                    f"{domestication.enzyme} but the tail design then failed "
+                    f"({why[0] if why else 'no reason given'}); do not order "
+                    f"this sequence")
+
     overlap_design = None
     if is_overlap and vseq and ins_pt:
         hom = req.homology_length
@@ -449,6 +701,23 @@ def run(req: CloningRequest, *, progress=print) -> dict:
         from engines.assembly import overlap_primer_design as opd
         overlap_design = opd.design(
             req.overlap_engine, insert_seq, up_arm, dn_arm, hom)
+    elif iis_plan is not None:
+        # The tail body is the Type IIS site, its spacer and the overhang the
+        # vector digest presents. Both primers carry it in the orientation
+        # they are ordered in: the reverse primer IS the bottom strand, so its
+        # overhang is written as-is, not reverse-complemented.
+        site_f = (iis_plan.enzyme_site + iis_plan.spacer
+                  + iis_plan.upstream_overhang)
+        site_r = (iis_plan.enzyme_site + iis_plan.spacer
+                  + iis_plan.downstream_overhang)
+        for p in fwd:
+            primers.add_cloning_tail(p, site=site_f, leader=iis_plan.leader,
+                                     restore=up_restore)
+        for p in rev:
+            primers.add_cloning_tail(
+                p, site=site_r, leader=iis_plan.leader,
+                restore=str(Seq(dn_restore).reverse_complement())
+                if dn_restore else "")
     else:
         for p in fwd:
             primers.add_cloning_tail(p, site=up_site, leader=up_leader,
@@ -488,10 +757,20 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                               expect_c_tag=req.want_c_terminal_tag,
                               tag_leader_peptide=lead,
                               downstream_peptide=down,
-                              orf_start=_orf_start(vseq),
+                              orf_start=(
+                                  construct.insert_start
+                                  + _upstream_remainder(chosen.upstream)
+                                  if denovo_proposal is not None
+                                  else _orf_start(vseq)),
                               insert_peptide=str(Seq(
                                   insert_seq[:len(insert_seq) // 3 * 3]
-                              ).translate()).rstrip("*"))
+                              ).translate()).rstrip("*"),
+                              leading_noncoding=(
+                                  _upstream_remainder(chosen.upstream)
+                                  if denovo_proposal is not None else 0),
+                              trailing_noncoding=(
+                                  _downstream_remainder(chosen.downstream)
+                                  if denovo_proposal is not None else 0))
             if overlap_design:
                 for chk in overlap_design.checks:
                     construct.add(f"overlap: {chk.name}", chk.status, chk.detail)
@@ -513,11 +792,18 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             blocking.append(f"assembly not attempted: {exc}")
     elif vseq and chosen and chosen.excised:
         try:
-            fragment, amplicon = assemble.prepare_insert_fragment(
-                insert_seq, chosen.upstream, chosen.downstream,
-                up_leader, downstream_leader=dn_leader,
-                upstream_restore=up_restore,
-                downstream_restore=dn_restore)
+            if iis_plan is not None:
+                # Already validated in goldengate: the amplicon carries
+                # exactly two sites and the released fragment presents the
+                # overhangs this vector digest leaves.
+                fragment, amplicon = (iis_plan.insert_fragment,
+                                      iis_plan.amplicon)
+            else:
+                fragment, amplicon = assemble.prepare_insert_fragment(
+                    insert_seq, chosen.upstream, chosen.downstream,
+                    up_leader, downstream_leader=dn_leader,
+                    upstream_restore=up_restore,
+                    downstream_restore=dn_restore)
             package.write_fasta(
                 out / "sequences" / "tailed_amplicon.fasta",
                 f"{req.gene_symbol}_amplicon_with_cloning_tails", amplicon)
@@ -534,22 +820,44 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             from Bio.Restriction import Restriction as _R
             _dn_enz = getattr(_R, chosen.downstream, None)
             _up_enz = getattr(_R, chosen.upstream, None)
-            trailing = len(dn_restore) + ((getattr(_dn_enz, "fst5", 0) or 0)
-                                          if dn_restore else 0)
-            leading = len(up_restore) + ((len(up_site)
-                                          - (getattr(_up_enz, "fst5", 0) or 0))
-                                         if up_restore else 0)
+            if iis_plan is not None:
+                # The fragment carries the overhang, whatever part of the
+                # upstream site the vector cannot supply, and the rebuilt
+                # context -- all of it non-coding and all of it ahead of the
+                # start codon.
+                leading = iis_plan.leading_noncoding + len(up_restore)
+                trailing = (len(dn_restore)
+                            + len(iis_plan.downstream_site_remainder))
+            else:
+                trailing = len(dn_restore) + ((getattr(_dn_enz, "fst5", 0) or 0)
+                                              if dn_restore else 0)
+                leading = len(up_restore) + ((len(up_site)
+                                              - (getattr(_up_enz, "fst5", 0) or 0))
+                                             if up_restore else 0)
             assemble.validate(construct, insert=fragment, vector=vseq,
                               expect_n_tag=req.want_n_terminal_tag,
                               expect_c_tag=req.want_c_terminal_tag,
                               tag_leader_peptide=lead,
                               downstream_peptide=down,
-                              orf_start=_orf_start(vseq),
+                              # A proposed backbone has no start codon: the
+                              # insert brings its own, so the frame begins at
+                              # the insert's ATG inside the construct.
+                              orf_start=(
+                                  construct.insert_start + leading
+                                  + _upstream_remainder(chosen.upstream)
+                                  if denovo_proposal is not None
+                                  else _orf_start(vseq)),
                               insert_peptide=str(Seq(
                                   insert_seq[:len(insert_seq)//3*3]
                               ).translate()).rstrip("*"),
-                              leading_noncoding=leading,
-                              trailing_noncoding=trailing)
+                              leading_noncoding=(
+                                  leading + _upstream_remainder(chosen.upstream)
+                                  if denovo_proposal is not None else leading),
+                              trailing_noncoding=(
+                                  trailing
+                                  + _downstream_remainder(chosen.downstream)
+                                  if denovo_proposal is not None
+                                  else trailing))
             # Rebuilding context changes what the primer is, so it is stated
             # as a check rather than done quietly: the reader has to know the
             # tail carries vector sequence, not just a site.
@@ -567,6 +875,98 @@ def run(req: CloningRequest, *, progress=print) -> dict:
                     + " and ".join(parts)
                     + ". Verify the rebuilt span against the parent vector "
                       "before ordering.")
+
+            # Escalating changes what the user orders and how they digest, so
+            # it is stated plainly rather than folded into the primer table.
+            if iis_plan is not None:
+                alts = ", ".join(iis_plan.alternatives)
+                construct.add(
+                    f"route: Type IIS tails ({iis_plan.enzyme})",
+                    "FLAG",
+                    f"no conventional pair is absent from this insert, so the "
+                    f"overhangs are built by PCR instead of found: amplify "
+                    f"with the {iis_plan.enzyme} tails, digest the amplicon "
+                    f"with {iis_plan.enzyme} alone, and open the vector with "
+                    f"{chosen.upstream} + {chosen.downstream} as usual. The "
+                    f"two digests are separate, so {iis_plan.enzyme} sites in "
+                    f"the vector do not matter. "
+                    + (f"Interchangeable: {alts}. " if alts else "")
+                    + f"The {iis_plan.enzyme} sites leave with the stuffer, "
+                      f"so both junctions are scarless.")
+                for nm, ov, enz in (("5'", iis_plan.upstream_overhang,
+                                     chosen.upstream),
+                                    ("3'", iis_plan.downstream_overhang,
+                                     chosen.downstream)):
+                    construct.add(
+                        f"{nm} overhang matches {enz}",
+                        "PASS" if ov == str(getattr(R, enz).ovhgseq) else "FAIL",
+                        f"tail presents {ov}; {enz} leaves "
+                        f"{getattr(R, enz).ovhgseq}")
+
+            # Domestication changed the DNA the user will order. That is a
+            # different experiment -- usually gene synthesis rather than a
+            # PCR off cDNA -- so it is stated as a FLAG, never folded in
+            # quietly.
+            if domestication is not None:
+                construct.add(
+                    f"insert domesticated to remove {domestication.enzyme} "
+                    f"site(s)",
+                    "FLAG",
+                    domestication.summary()
+                    + f" Original site(s) at {domestication.sites_removed}. "
+                      f"Check the changed codons against your template "
+                      f"before ordering.")
+
+            # A proposed backbone does not exist yet. Saying only "route:
+            # de novo" would let that pass as a routine choice, when it is
+            # the difference between buying a plasmid and ordering 2.7 kb of
+            # synthetic DNA.
+            if denovo_proposal is not None:
+                construct.add(
+                    "vector proposed, not obtained",
+                    "FLAG",
+                    denovo_proposal.summary()
+                    + " This plasmid does not exist: the backbone must be "
+                      "synthesised or assembled from its parts before any "
+                      "cloning is possible. Every part is a real sequence "
+                      "taken from the donor you supplied, but the "
+                      "arrangement is untested. Verify it by sequencing."
+                    + " The proposal carries no affinity tag: the insert's"
+                      " own ATG is the start codon, so expression is"
+                      " untagged and the tag checks below fail by design,"
+                      " not by accident. Add a tag part to the donor if you"
+                      " need one."
+                    + (" " + "; ".join(denovo_proposal.notes)
+                       if denovo_proposal.notes else ""))
+
+            # How to tell a correct clone from religated parent before
+            # paying for sequencing. Reported as bands a gel actually
+            # resolves, not as raw fragment counts.
+            diag = digest.choose_diagnostic(construct.sequence, vseq, limit=3)
+            construct.add(
+                "diagnostic digest for colony screening",
+                "PASS" if diag else "FLAG",
+                "; ".join(d.summary() for d in diag) if diag
+                else ("no single enzyme separates the clone from the parent "
+                      "on a gel; screen by colony PCR across a junction "
+                      "instead"))
+
+            # Dam/Dcm methylation. Only the VECTOR digest is affected: the
+            # insert arrives as a PCR product, and polymerases do not
+            # methylate, so amplicon sites are cuttable whatever their
+            # context. A blocked vector site makes an otherwise perfect
+            # design fail at the bench, which is why it is a check and not a
+            # footnote.
+            meth = methylation.blocked_in(vseq, chosen.upstream,
+                                          chosen.downstream)
+            construct.add(
+                "Dam/Dcm methylation of the vector sites",
+                "FLAG" if meth else "PASS",
+                "; ".join(h.advice() for h in meth) if meth
+                else (f"neither {chosen.upstream} nor {chosen.downstream} "
+                      f"overlaps GATC or CCWGG at the sites used, so a "
+                      f"plasmid from a standard dam+/dcm+ strain cuts "
+                      f"normally"))
 
             f_min, f_note = enzymes.min_flanking_bases(chosen.upstream)
             r_min, r_note = enzymes.min_flanking_bases(chosen.downstream)
@@ -802,12 +1202,45 @@ def run(req: CloningRequest, *, progress=print) -> dict:
             "expression_notes": expr_report.notes,
         },
     }
-    report_path = report.build_report(
-        ctx, out / f"{req.project_name}_report.docx")
-
+    # The report's context is about presentation; the run's outcome lives in
+    # the returned dict. The agent prompt needs the outcome -- above all which
+    # checks failed -- so those facts are folded in here rather than
+    # described twice.
+    ctx.update({
+        "resolved_accession": resolved_accession,
+        "gene_candidates": gene_candidates,
+        "route": route,
+        "chosen_pair": chosen.pair if chosen is not None else None,
+        "construct_len": construct.length if construct is not None else None,
+        "type_iis_enzyme": (iis_plan.enzyme if iis_plan is not None else None),
+        "type_iis_alternatives": (list(iis_plan.alternatives)
+                                  if iis_plan is not None else []),
+        "domesticated": domestication is not None,
+        "domestication_enzyme": (domestication.enzyme if domestication
+                                 else None),
+        "domestication_changes": ([
+            {"codon": c.codon_index, "from": c.codon_was, "to": c.codon_now}
+            for c in domestication.changes] if domestication else []),
+        "domestication_needs_synthesis": (
+            (not domestication.primer_reachable) if domestication else False),
+        "denovo_vector": denovo_proposal is not None,
+        "denovo_vector_size": (denovo_proposal.size if denovo_proposal
+                               else None),
+        "denovo_vector_pair": (
+            f"{denovo_proposal.upstream} + {denovo_proposal.downstream}"
+            if denovo_proposal else None),
+    })
+    # Written before the prompt is built, so the prompt's file list reflects
+    # what is actually on disk rather than what will be there a moment later.
     package.write_json(out / "analysis" / "run_context.json",
                        {k: v for k, v in ctx.items()
-                        if k not in ("figures",)})
+                        if k not in ("figures", "agent_prompt")})
+
+    ctx["agent_prompt"] = agent_prompt.build(ctx, out)
+    prompt_path = agent_prompt.write(ctx, out)
+
+    report_path = report.build_report(
+        ctx, out / f"{req.project_name}_report.docx")
     req.to_json(out / "input" / "request.json")
     package.write_csv(out / "MANIFEST.csv", package.manifest(out))
 
@@ -819,6 +1252,37 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     return {"outdir": out, "zip": zip_path, "report": report_path,
             "figures": figs, "blocking": blocking,
             "strategy": "overlap" if is_overlap else "restriction",
+            "route": "overlap" if is_overlap else route,
+            "type_iis_enzyme": iis_plan.enzyme if iis_plan else None,
+            "type_iis_alternatives": (list(iis_plan.alternatives)
+                                      if iis_plan else []),
+            "type_iis_overhangs": ([iis_plan.upstream_overhang,
+                                    iis_plan.downstream_overhang]
+                                   if iis_plan else []),
+            "type_iis_reasons": type_iis_reasons,
+            "domesticated": domestication is not None,
+            "domestication_enzyme": (domestication.enzyme if domestication
+                                     else None),
+            "domestication_changes": ([
+                {"position": c.position, "codon": c.codon_index,
+                 "from": c.codon_was, "to": c.codon_now, "residue": c.residue}
+                for c in domestication.changes] if domestication else []),
+            "resolved_accession": resolved_accession,
+            "gene_candidates": gene_candidates,
+            "agent_prompt_path": str(prompt_path),
+            "denovo_vector": denovo_proposal is not None,
+            "denovo_vector_size": (denovo_proposal.size if denovo_proposal
+                                   else None),
+            "denovo_vector_pair": (
+                f"{denovo_proposal.upstream} + {denovo_proposal.downstream}"
+                if denovo_proposal else None),
+            "denovo_vector_parts": ([
+                {"label": l, "start": a, "end": b, "role": r}
+                for l, a, b, r in denovo_proposal.spans]
+                if denovo_proposal else []),
+            "domestication_needs_synthesis": (
+                (not domestication.primer_reachable) if domestication
+                else False),
             "chosen_pair": (f"overlap:{req.overlap_engine}" if is_overlap
                             else (chosen.pair if chosen else None)),
             "chosen_passed": (True if is_overlap and construct and not construct.failed

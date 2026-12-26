@@ -189,6 +189,30 @@ def build_report(ctx: dict, outpath: Path) -> Path:
     for line in ctx["text"]["limitations"]:
         doc.add_paragraph(line, style="List Bullet")
 
+    # ---------------- 9 the agent prompt ----------------------------------
+    # The report is a .docx because it is meant to be edited. This section
+    # exists so the run can be handed to an AI agent without the user having
+    # to describe it: the prompt names this run's own numbers and files,
+    # including the checks that failed, so an agent cannot write that the
+    # design is validated when it is not.
+    prompt_text = ctx.get("agent_prompt") or ""
+    if prompt_text:
+        doc.add_page_break()
+        doc.add_heading("9. Prompt for an AI agent", level=1)
+        doc.add_paragraph(
+            "Copy the block below and paste it to an AI agent, together with "
+            "the files this run wrote. It describes what was designed, which "
+            "checks failed, and where every sequence can be found, so the "
+            "agent quotes the design rather than reinventing it. The same "
+            "text is in report/agent_prompt.txt if copying from Word is "
+            "awkward.")
+        box = doc.add_paragraph()
+        box.paragraph_format.space_before = Pt(6)
+        run_ = box.add_run(prompt_text)
+        run_.font.name = "Consolas"
+        run_.font.size = Pt(7.5)
+        run_.font.color.rgb = RGBColor(0x19, 0x19, 0x19)
+
     # ---------------- references and provenance ---------------------------
     doc.add_heading("References and data provenance", level=1)
     _table(doc, ctx["tables"]["provenance"])

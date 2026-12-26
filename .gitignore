@@ -12,3 +12,9 @@ dist/
 release/
 *.egg-info/
 examples/*.zip
+
+# Assignment working files and run outputs. These stay local by standing
+# instruction: they are results, not source, and deliverables/ carries a
+# node_modules tree besides.
+deliverables/
+examples/BTE401_A3_NR4A1_pET28a_H2A1/

@@ -15,7 +15,11 @@ class CloningRequest:
     project_name: str = "BTE401_TMEM43_cloning"
     gene_symbol: str = "TMEM43"
     organism: str = "Homo sapiens"
+    # Leave the accession blank to have it resolved from the gene symbol and
+    # organism above. An NCBI API key is optional and only raises the request
+    # rate; it is never required.
     accession: str = "NM_024334"
+    ncbi_api_key: str = ""
     cds_span: tuple[int, int] | None = None      # None -> use the annotation
 
     vector_name: str = "pET-28a(+) derivative"
@@ -48,6 +52,25 @@ class CloningRequest:
     # bench workaround; it lengthens the primer by the restored span.
     restore_removed_features: bool = True
     max_restore_nt: int = 60                     # per primer tail
+    # When no conventional pair survives the hard filters -- which is the
+    # normal outcome for a long CDS, since a 6-cutter is absent from 4 kb only
+    # by luck -- escalate to Type IIS tails rather than reporting no design.
+    # The vector is still opened with ordinary enzymes; only the insert is
+    # amplified with tails that build the matching overhangs.
+    allow_type_iis: bool = True
+    type_iis_shortlist: tuple[str, ...] = ()
+    # Last resort, only when no Type IIS enzyme is clean on the insert:
+    # swap the codons carrying the site for synonymous ones. The protein is
+    # unchanged, but the DNA is, so an internal change means the insert can
+    # no longer be amplified from cDNA -- it has to be synthesised. The
+    # report says which, and this can be switched off.
+    allow_domestication: bool = True
+    # The final rung. When no existing backbone can take the insert, the
+    # designer proposes one built from parts harvested from the vector that
+    # was supplied. The proposal does not exist as a physical plasmid: the
+    # whole backbone has to be synthesised or assembled, which is a far
+    # larger commitment than any other rung, so the report says so plainly.
+    allow_denovo_vector: bool = True
 
     primer_candidates: int = 5
     leader_bases: str = "auto"                   # "auto" selects >= enzyme min flanking nt (G-07)
@@ -70,6 +93,7 @@ class CloningRequest:
         if isinstance(data.get("cds_span"), list):
             data["cds_span"] = tuple(data["cds_span"])
         data["enzyme_shortlist"] = tuple(data.get("enzyme_shortlist", ()))
+        data["type_iis_shortlist"] = tuple(data.get("type_iis_shortlist", ()))
         data.pop("created_at", None)
         return cls(**data)
 

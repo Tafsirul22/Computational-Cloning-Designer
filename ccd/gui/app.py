@@ -313,10 +313,13 @@ class CloningDesignerWindow(QMainWindow):
         gene_row = QHBoxLayout()
         gene_row.setSpacing(6)
         self.ed_accession = QLineEdit()
-        self.ed_accession.setPlaceholderText("NCBI accession or file path")
+        self.ed_accession.setPlaceholderText(
+            "leave blank to look it up from the gene symbol and organism")
         btn_acc = QPushButton("Fetch")
         btn_acc.setObjectName("IconSearchBtn")
-        btn_acc.setToolTip("Use NCBI accession or local gene record")
+        btn_acc.setToolTip(
+            "Optional. With this blank, the gene symbol and organism above "
+            "are used to fetch a curated RefSeq mRNA.")
         btn_acc.clicked.connect(lambda: self.ed_accession.setFocus())
         gene_row.addWidget(self.ed_accession, 1)
         gene_row.addWidget(btn_acc)
@@ -735,9 +738,16 @@ class CloningDesignerWindow(QMainWindow):
 
     def _build_request(self) -> CloningRequest:
         acc = self.ed_accession.text().strip()
-        if not acc:
-            raise ValueError("Please enter an NCBI accession or select a target gene file.")
-        gene_sym = self.ed_gene_symbol.text().strip() or Path(acc).stem or "TargetGene"
+        gene_sym = self.ed_gene_symbol.text().strip() or (
+            Path(acc).stem if acc else "")
+        # A gene symbol and a species are enough: leaving the accession blank
+        # has the designer resolve a curated RefSeq mRNA itself. Only when
+        # both are missing is there nothing to work from.
+        if not acc and not gene_sym:
+            raise ValueError(
+                "Enter a gene symbol (with the organism), or an NCBI "
+                "accession, or choose a gene file.")
+        gene_sym = gene_sym or "TargetGene"
         vec = self.ed_vector.text().strip()
         vec_name = Path(vec).stem if vec else "Vector"
 

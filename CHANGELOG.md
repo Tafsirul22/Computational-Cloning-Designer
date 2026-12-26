@@ -1,5 +1,91 @@
 # Changelog
 
+## [0.2.7] - 2026-12-26
+
+A design that cannot be built is not a design. Earlier versions gave up when no
+pair of enzymes fit, which on real genes happens often enough to matter. This
+release makes the pipeline escalate instead of stopping, and takes a gene
+symbol rather than an accession.
+
+### Added
+- **Escalation ladder (`ccd/pipeline.py`)**: five rungs, each tried only when
+  the one before it fails, and each recorded in the report so the reader knows
+  which was used. 1-2 conventional restriction cloning; 3 Type IIS primer
+  tails; 4 domestication; 5 a vector proposed from parts.
+- **Type IIS tails (`ccd/goldengate.py`)**: the enzyme cuts outside its own
+  recognition sequence, so the overhang is whatever the primer specifies and
+  the site leaves with the stuffer. The vector is still opened with ordinary
+  enzymes and the two molecules are digested separately, so the Type IIS
+  enzyme never meets the vector and its sites there do not matter.
+  Spacer width is read off each enzyme (`fst5 - len(site)`): BsaI needs 1 base,
+  BfuAI 4, BtgZI 10. Assuming one, as a first draft did, misplaces the cut.
+- **Domestication (`ccd/domesticate.py`, rung 4)**: removes an internal site by
+  synonymous substitution via DNA Chisel, then verifies independently that the
+  protein, the length and the stop codon are unchanged and the site is gone.
+  `resolve_constraints()` without `optimize()`, so the edit stays minimal.
+  Reports whether the change is reachable from a primer (<=45 nt from an end)
+  or requires synthesis -- a real cost, so it is stated rather than implied.
+- **De novo vector proposal (`ccd/denovo.py`, rung 5)**: composes origin,
+  marker, promoter, operator, RBS, polylinker and terminator, checks the
+  Shine-Dalgarno spacing, and prefers enzymes that can actually be bought. The
+  proposal is then judged by the same filters as any catalogue vector, and
+  labelled "vector proposed, not obtained" -- it does not exist until somebody
+  synthesises it.
+- **Gene symbol input (`ccd/retrieve.py`)**: a gene and an organism are enough.
+  Curated RefSeq is queried first rather than filtered afterwards, because
+  NR4A1's one curated record fell outside the result window and a predicted
+  `XM_` transcript came back instead. Deliberately mRNA, not genomic DNA:
+  *E. coli* cannot splice out introns. Prokaryotic genes, annotated on the
+  genome, get an actionable error rather than a 4.6 Mb chromosome.
+- **Agent prompt (`ccd/agent_prompt.py`)**: every run writes
+  `report/agent_prompt.txt`, repeated as section 9 of the .docx -- the record,
+  route, enzymes, primer sequences in full, and the files produced. It names
+  the checks that failed on purpose: an agent told a design is validated will
+  write that it is.
+- **Methylation (`ccd/methylation.py`)**: Dam and Dcm blocking is judged per
+  site in its own context, not per enzyme. `TCTAGA` is clean; `TCTAGATC` is
+  Dam-blocked. Only the vector digest is affected, PCR product being
+  unmethylated.
+- **Diagnostic digest (`ccd/digest.py`)**: picks a digest that tells clone from
+  parent, modelling what a gel really shows -- fragments under 100 bp lost in
+  the dye front, bands within 10% co-migrating.
+- **Vector catalogue (`ccd/catalogue.py`)**: indexes GenBank files and reports
+  which enzymes open a vector without cutting anything it needs.
+
+### Fixed
+- Rung 4 sets the route to `type_iis_domesticated`, which an exact string
+  comparison against `"type_iis"` did not match. The whole branch was skipped:
+  no plan, no construct, and an empty check table that reads exactly like a
+  clean pass.
+- The start codon is not at the fragment's first base. The fragment carries
+  part of each site -- `TCGAC` from SalI at one end, a single `G` from NheI at
+  the other -- so both ends were off and a correct construct read as
+  truncated.
+- `_orf_start` took the first `AAGGAG` anywhere in the plasmid for the ribosome
+  binding site. True of pET-28a by luck; on a proposed vector it matched inside
+  the kanamycin marker and read the frame from within it.
+- Enzyme selection named enzymes no supplier stocks, and reported rejection
+  reasons that were merely alphabetically first rather than informative.
+- The catalogue offered AsiSI, which cuts once inside KanR, as a usable
+  cutter: unique is not the same as safe. Separating the two leaves 11 of 42,
+  which is exactly pET-28a's real polylinker.
+
+### Verified
+- `329 passed` in `pytest`, plus one live NCBI query run separately.
+- All five rungs demonstrated end to end; construct sizes verified against the
+  earlier hand-checked runs (REN 6,465 bp, NR4A1 7,041 bp, CFTR 9,687 bp).
+- 3,729 human CDSs from Ensembl: 99.5% resolved conventionally, 0.5% by Type
+  IIS, none unresolved. Escalation tracks composition, not length -- every
+  gene over 4 kb resolved conventionally while the escalations sat between
+  495 and 1,662 bp.
+
+### Known limits
+- The catalogue holds one vector. The mechanism works; the content needs
+  sourcing.
+- Stress-tested against a single backbone.
+- A proposed vector carries no affinity tag, so the two tag checks fail by
+  design.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
