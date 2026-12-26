@@ -22,17 +22,48 @@ from .style import feature_class, short_label
 
 # --------------------------------------------------------------------------
 
-def _cds_from(record, span):
+def _cds_from(record, span, recovery_note: str = ""):
     if span:
         a, b = span
         feat = None
     else:
         feat = next((f for f in record.features if f.type == "CDS"), None)
         if feat is None:
-            raise ValueError(
-                f"{record.id} has no annotated CDS; supply --cds start..end")
+            raise ValueError(_no_cds_message(record, recovery_note))
         a, b = int(feat.location.start) + 1, int(feat.location.end)
     return str(record.seq).upper()[a - 1:b], (a, b), feat
+
+
+def _no_cds_message(record, recovery_note: str = "") -> str:
+    """Say what went wrong, why, and what to type -- in both front ends.
+
+    The old message named a CLI flag, which is no help at all in the desktop
+    app where the field is called "CDS span". It also gave no coordinates, so
+    the user had to go and look the CDS up on NCBI -- the one thing the tool
+    is for.
+    """
+    lines = [f"{record.id} has no annotated coding sequence."]
+    if recovery_note:
+        lines.append(f"Tried to recover it: {recovery_note}.")
+    if not any(f.type == "CDS" for f in record.features) and \
+            not record.features:
+        lines.append("A FASTA file carries only the sequence, with no "
+                     "features of any kind. A GenBank (.gb) record of the "
+                     "same accession carries the CDS.")
+    orf = retrieve.longest_orf(str(record.seq))
+    if orf:
+        a, b = orf
+        lines.append(f"The longest open reading frame runs {a}..{b} "
+                     f"({b - a + 1:,} bp, {(b - a + 1) // 3 - 1:,} residues). "
+                     f"If that is the coding sequence, enter it as the CDS "
+                     f"span -- but check it first: the longest reading frame "
+                     f"is usually the real one and occasionally is not.")
+    lines.append('Set it in the desktop app\'s "CDS span" box as '
+                 f'"{orf[0]}..{orf[1]}", or on the command line as '
+                 f'--cds {orf[0]}..{orf[1]}.' if orf else
+                 'Set it in the desktop app\'s "CDS span" box, or on the '
+                 'command line with --cds start..end.')
+    return " ".join(lines)
 
 
 def _protected(record) -> list[tuple[str, int, int, str]]:
@@ -293,7 +324,16 @@ def run(req: CloningRequest, *, progress=print) -> dict:
     else:
         rec, prov = retrieve.load_or_fetch(req.accession, out / "input")
     provenance_rows.append(prov.as_dict())
-    cds, span, cds_feat = _cds_from(rec, req.cds_span)
+
+    # A FASTA has no features at all, so a record that came from one cannot
+    # say where its CDS is. The accession in its header usually can.
+    recovery_note = ""
+    if not req.cds_span:
+        rec, recovery_note = retrieve.annotate_if_bare(
+            rec, out / "input", req.ncbi_api_key)
+        if recovery_note:
+            progress(f"        {recovery_note}")
+    cds, span, cds_feat = _cds_from(rec, req.cds_span, recovery_note)
     protein = str(Seq(cds[:len(cds) // 3 * 3]).translate())
     ref_protein = (cds_feat.qualifiers.get("translation", [""])[0]
                    if cds_feat else "")

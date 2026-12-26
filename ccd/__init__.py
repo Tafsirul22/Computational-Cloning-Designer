@@ -9,6 +9,6 @@ Every output distinguishes computed results, proposed laboratory steps and
 experimentally verified results. Nothing here performs laboratory work.
 """
 
-__version__ = "0.2.7"
+__version__ = "0.2.8"
 
 SOFTWARE = f"Computational Cloning Designer {__version__}"
